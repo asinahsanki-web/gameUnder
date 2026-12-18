@@ -7,8 +7,6 @@ import {
   VolumeX,
   Settings,
   Users,
-  UserRound,
-  Shirt,
   Trophy,
   BookOpen,
   MessageCircle,
@@ -17,31 +15,19 @@ import {
   Eye,
   Check,
   X,
-  ChevronDown,
   LogOut,
   Globe2,
   NotebookPen,
   Timer,
-  Lock,
-  Star,
   Heart,
   Shield,
-  Coins,
   Gamepad2,
   Radio,
-  Menu,
-  Vote,
   Home,
-  Ticket,
-  ShoppingBag,
 } from "lucide-react";
-import "@fontsource/fredoka/latin-600.css";
-import "@fontsource/fredoka/latin-700.css";
-import "@fontsource/nunito/latin-800.css";
-import "@fontsource/nunito/latin-900.css";
 import "./style.css";
-import { draw } from "./island";
-import { Ghost, Logo, skins, hats } from "./sprites";
+import { Logo, Photo, Editor } from "./profile";
+import { Camera, Pencil, MessageCircleMore, CircleCheck } from "lucide-react";
 import {
   initial,
   connect,
@@ -77,7 +63,7 @@ const phases = {
 };
 const labels = {
   rules: "Règles du jeu",
-  closet: "Mon personnage",
+  closet: "Mon profil",
   list: "Joueurs",
   ranking: "Classement",
   settings: "Réglages",
@@ -89,12 +75,6 @@ const labels = {
   chat: "Discussion",
   dm: "Message privé",
   vote: "Confirmer le vote",
-};
-const teams = {
-  Échos: "#2978dc",
-  Mirages: "#e03554",
-  Anomalies: "#8e49cc",
-  Empreintes: "#d93084",
 };
 const powers = [
   "Détective",
@@ -126,29 +106,6 @@ function chime(freq = 600) {
     o.stop(audio.currentTime + 0.16);
   } catch {}
 }
-function Island({ night, move }) {
-  let ref = useRef<HTMLCanvasElement>(null);
-  effect(() => {
-    function resize() {
-      let canvas = ref.current;
-      canvas.width = Math.round((282 * innerWidth) / innerHeight);
-      canvas.height = 282;
-      draw(canvas, night);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, [night]);
-  return (
-    <canvas
-      className="world"
-      ref={ref}
-      onClick={(e) =>
-        move((e.clientX / innerWidth) * 100, (e.clientY / innerHeight) * 100)
-      }
-    />
-  );
-}
 function Icon({ icon: I, title, click, cls = "", color = "", fill = "none" }) {
   return (
     <button
@@ -158,11 +115,12 @@ function Icon({ icon: I, title, click, cls = "", color = "", fill = "none" }) {
       title={title}
       onClick={click}
     >
-      <I strokeWidth={2.55} color={color || undefined} fill={fill} />
+      <I strokeWidth={2} color={color || undefined} fill={fill} />
     </button>
   );
 }
 function Input({
+  emoji = false,
   placeholder,
   submit,
   max = 250,
@@ -170,6 +128,7 @@ function Input({
   secret = false,
 }) {
   const [text, set] = state("");
+  const [pick, display] = state(false);
   return (
     <form
       onSubmit={async (e) => {
@@ -177,6 +136,32 @@ function Input({
         if (text.trim() && (await submit(text.trim())) !== false) set("");
       }}
     >
+      {emoji && (
+        <button
+          className="chatemoji"
+          type="button"
+          aria-label="Émojis"
+          onClick={() => display(!pick)}
+        >
+          <Smile size={20} />
+        </button>
+      )}
+      {emoji && pick && (
+        <div className="smilelist">
+          {reactions.map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => {
+                set((text + r).slice(0, max));
+                display(false);
+              }}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      )}
       <input
         aria-label={placeholder}
         autoComplete="off"
@@ -193,36 +178,84 @@ function Input({
   );
 }
 function Painting({ value = "", submit }: any) {
-  let [arr, set] = state(Array(225).fill(0));
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  const [data, set] = state("");
+  const coord = (v: number) =>
+    chars[Math.min(63, Math.max(0, Math.round(v * 63)))];
+  function draw(e, begin = false) {
+    if (value) return;
+    const el = e.currentTarget;
+    if (begin) el.setPointerCapture(e.pointerId);
+    if (!el.hasPointerCapture(e.pointerId)) return;
+    const b = el.getBoundingClientRect();
+    const point =
+      coord((e.clientX - b.left) / b.width) +
+      coord((e.clientY - b.top) / b.height);
+    set((old) =>
+      old.length > 1792 || (!begin && old.endsWith(point))
+        ? old
+        : old + (begin && old ? "." : "") + point,
+    );
+  }
+  const vector = value ? value.slice(2) : data;
   return (
-    <div>
-      <div className="drawing" style={{ width: value ? 74 : 166 }}>
-        {(value ? [...value.slice(1)].map(Number) : arr).map((x, i) => (
-          <i
-            key={i}
-            style={{ background: x ? "#252040" : "white" }}
-            onPointerDown={() => {
-              arr[i] = +!arr[i];
-              set([...arr]);
-            }}
-            onPointerEnter={(e) => {
-              if (e.buttons) {
-                arr[i] = 1;
-                set([...arr]);
-              }
-            }}
-          />
-        ))}
-      </div>
+    <div className="sketch">
+      <svg
+        className="drawing"
+        viewBox="-2 -2 67 67"
+        width={value ? 94 : 210}
+        onPointerDown={(e) => draw(e, true)}
+        onPointerMove={(e) => draw(e)}
+        aria-label="Dessin"
+      >
+        {value.startsWith("~") && !value.startsWith("~v")
+          ? [...value.slice(1)].map((c, i) =>
+              c === "1" ? (
+                <circle
+                  key={i}
+                  cx={(i % 15) * 4 + 3}
+                  cy={Math.floor(i / 15) * 4 + 3}
+                  r={3}
+                />
+              ) : null,
+            )
+          : vector.split(".").map((path, i) => {
+              const pts = path
+                .match(/../g)
+                ?.map((p) => [chars.indexOf(p[0]), chars.indexOf(p[1])]);
+              if (!pts) return null;
+              return pts.length === 1 ? (
+                <circle key={i} cx={pts[0][0]} cy={pts[0][1]} r={1.1} />
+              ) : (
+                <polyline
+                  key={i}
+                  points={pts.map((t) => t.join(",")).join(" ")}
+                  stroke="#13131a"
+                  strokeWidth={2.1}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              );
+            })}
+      </svg>
       {!value && (
-        <button onClick={() => submit("~" + arr.join(""))}>
-          Envoyer mon dessin
-        </button>
+        <>
+          <button onClick={() => set("")}>Effacer</button>
+          <button
+            className="gold"
+            disabled={data.length < 4}
+            onClick={() => submit("~v" + data)}
+          >
+            Envoyer mon dessin
+          </button>
+        </>
       )}
     </div>
   );
 }
-function Messages({ items, name }) {
+function Messages({ items, name, users = null, select = null }: any) {
   let box = useRef<HTMLDivElement>(null);
   effect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
@@ -230,16 +263,37 @@ function Messages({ items, name }) {
   return (
     <div className="messages" ref={box}>
       {items.map((e, i) => (
-        <div key={i}>
-          <b
-            style={{
-              color: ["#974dcd", "#db596c", "#2379ba", "#048373"][i % 4],
-            }}
-          >
-            {e.id ? name(e.id) : "Anonyme"}
-            {e.to ? " · privé" : ""}{" "}
-          </b>
-          {/^~[01]{225}$/.test(e.text) ? <Painting value={e.text} /> : e.text}
+        <div key={i} className="msg">
+          {users && (
+            <button
+              className="thumb"
+              aria-label={"Profil de " + name(e.id)}
+              onClick={() => select(e.id)}
+            >
+              <Photo user={users[e.id]} />
+            </button>
+          )}
+          <div className="copy">
+            <div className="author">
+              <b>
+                {e.id ? name(e.id) : "Anonyme"}
+                {e.to ? " · privé" : ""}
+              </b>
+              {users && e.at && (
+                <time>
+                  {new Date(e.at).toLocaleTimeString("fr-FR", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </time>
+              )}
+            </div>
+            {/^~([01]{225}|v[A-Za-z0-9_.-]+)$/.test(e.text) ? (
+              <Painting value={e.text} />
+            ) : (
+              <div>{e.text}</div>
+            )}
+          </div>
         </div>
       ))}
     </div>
@@ -251,7 +305,7 @@ function Login({ error }) {
     <div className="center">
       <div className="sheet login">
         <Logo />
-        <h2>Bienvenue sur l’île</h2>
+        <h2>Bienvenue sur Ekko</h2>
         <p>
           À ta première visite, saisis le code partagé par l’administration.
         </p>
@@ -291,15 +345,12 @@ function App() {
     [night, dark] = state(localStorage.theme === "night"),
     [sound, toggle] = state(localStorage.muted !== "1"),
     [modal, open] = state(""),
-    [chat, show] = state(innerWidth > 880),
     [notice, msg] = state(""),
     [now, clock] = state(Date.now()),
     [target, select] = state(""),
-    [draft, edit] = state<any>({}),
     [a1, first] = state(""),
     [a2, second] = state(""),
-    [word, note] = state(""),
-    [how, setHow] = state("");
+    [word, note] = state("");
   const tim = useRef<any>(null),
     offset = useRef(0);
   function error(x) {
@@ -357,22 +408,6 @@ function App() {
   effect(() => {
     const key = (e) => {
       if (e.key === "Escape") open("");
-      if (
-        game ||
-        modal ||
-        !p ||
-        e.target.tagName === "INPUT" ||
-        e.target.tagName === "TEXTAREA"
-      )
-        return;
-      const move = {
-        ArrowUp: [0, -3],
-        ArrowDown: [0, 3],
-        ArrowLeft: [-3, 0],
-        ArrowRight: [3, 0],
-      }[e.key];
-      if (move && !e.repeat)
-        send("move", { x: p.x + move[0], y: p.y + move[1] });
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -389,7 +424,17 @@ function App() {
   if (!s || !p)
     return (
       <main className={night ? "night" : ""}>
-        <Island night={night} move={() => {}} />
+        <div className="loginbg">
+          <i />
+          <i />
+          <i />
+        </div>
+        <Icon
+          icon={night ? Sun : Moon}
+          click={theme}
+          cls="loginTheme"
+          title="Changer de thème"
+        />
         <Login error={error} />
         {toast}
       </main>
@@ -425,21 +470,27 @@ function App() {
     open("profile");
   }
   function closet() {
-    edit({ ...p });
     open("closet");
   }
-  function move(x, y) {
-    if (!game && y > 35 && y < 91) send("move", { x, y });
-  }
   function picture(o) {
-    return <Ghost skin={o.skin} hat={o.hat} dead={o.dead} />;
+    return <Photo user={o} />;
   }
   function chatbox() {
     return (
       <div className="chatbody">
-        <Messages name={name} items={s.chat} />
+        {s.chat.length ? (
+          <Messages
+            name={name}
+            items={s.chat}
+            users={s.users}
+            select={choose}
+          />
+        ) : (
+          <div className="empty">La discussion est ouverte.</div>
+        )}
         <Input
-          placeholder={game ? "Entre spectateurs…" : "Écris un message…"}
+          emoji
+          placeholder={game ? "Entre spectateurs…" : "Écrire un message…"}
           submit={(v) => send("chat", v)}
         />
       </div>
@@ -473,8 +524,8 @@ function App() {
               devinant le mot. Le Bouffon veut être éliminé.
             </p>
             <p>
-              Dans le hall, clique sur le sol pour te déplacer ou utilise les
-              flèches. Clique sur un personnage pour voir son profil.
+              Dans le hall, clique sur ta carte pour choisir ta photo et ton
+              pseudo. Les autres cartes donnent accès aux profils.
             </p>
             <details>
               <summary>Les modes de jeu</summary>
@@ -507,7 +558,7 @@ function App() {
               .sort((a, b) => b.xp - a.xp)
               .map((o, i) => (
                 <div key={i} className="row">
-                  {i + 1}. {o.name}
+                  {i + 1}. {picture(s.users[o.id] || o)} {o.name}
                   <small>
                     {o.wins} vict. · {o.xp} XP
                   </small>
@@ -533,7 +584,7 @@ function App() {
             </p>
             {q.wins > 0 && (
               <h3>
-                🏆 {q.wins >= 10 ? "Vétéran de l’île" : "Première victoire"}
+                🏆 {q.wins >= 10 ? "Vétéran du jeu" : "Première victoire"}
               </h3>
             )}
             {id === target && (
@@ -555,29 +606,31 @@ function App() {
                 </p>
               </details>
             )}
-            {id === target ? (
+            {id === target && !mine ? (
               <button onClick={closet}>
-                <Shirt /> Personnaliser
+                <Camera /> Modifier mon profil
               </button>
             ) : (
-              <>
-                <button onClick={() => send("friend", target)}>
-                  <Heart
-                    fill={p.friends.includes(target) ? "#ff6683" : "none"}
-                  />
-                  {p.friends.includes(target)
-                    ? "Retirer des favoris"
-                    : "Ajouter aux favoris"}
-                </button>
-                {online &&
-                  !mine &&
-                  !s.roles &&
-                  !s.order.includes(target) &&
-                  !q.watch &&
-                  !p.watch && (
-                    <button onClick={() => open("dm")}>Message privé</button>
-                  )}
-              </>
+              id !== target && (
+                <>
+                  <button onClick={() => send("friend", target)}>
+                    <Heart
+                      fill={p.friends.includes(target) ? "#ff6683" : "none"}
+                    />
+                    {p.friends.includes(target)
+                      ? "Retirer des favoris"
+                      : "Ajouter aux favoris"}
+                  </button>
+                  {online &&
+                    !mine &&
+                    !s.roles &&
+                    !s.order.includes(target) &&
+                    !q.watch &&
+                    !p.watch && (
+                      <button onClick={() => open("dm")}>Message privé</button>
+                    )}
+                </>
+              )
             )}
           </div>
         ) : (
@@ -593,67 +646,7 @@ function App() {
           />
         );
       case "closet":
-        return (
-          <>
-            <div className="portrait">{picture(draft)}</div>
-            <h3>Mon pseudo</h3>
-            <input
-              className="nick"
-              aria-label="Pseudo"
-              maxLength={16}
-              value={draft.name}
-              onChange={(e) => edit({ ...draft, name: e.target.value })}
-            />
-            <h3>Couleur</h3>
-            <div className="choices">
-              {skins.map(([c], i) => (
-                <button
-                  key={i}
-                  aria-label={"Couleur " + (i + 1)}
-                  style={{ background: c }}
-                  onClick={() => edit({ ...draft, skin: i })}
-                >
-                  {draft.skin === i && <Check />}
-                </button>
-              ))}
-            </div>
-            <h3>Accessoires · {p.coins} pièces</h3>
-            <div className="choices">
-              {hats.map((h, i) => (
-                <button
-                  key={i}
-                  title={h}
-                  aria-label={h}
-                  className={draft.hat === i ? "selected" : ""}
-                  onClick={async () => {
-                    if (i > 5 && !p.owned.includes(i)) {
-                      if (!(await send("buy", i))) return;
-                    }
-                    edit({ ...draft, hat: i });
-                  }}
-                >
-                  <Ghost skin={draft.skin} hat={i} />
-                  {i > 5 && !p.owned.includes(i) && <small>50 🪙</small>}
-                </button>
-              ))}
-            </div>
-            <button
-              className="gold wide"
-              onClick={async () => {
-                if (
-                  await send("profile", {
-                    name: draft.name,
-                    hat: draft.hat,
-                    skin: draft.skin,
-                  })
-                )
-                  open("");
-              }}
-            >
-              Enregistrer · {draft.name}
-            </button>
-          </>
-        );
+        return <Editor user={p} close={() => open("")} report={error} />;
       case "settings":
         return (
           <div className="stack">
@@ -976,8 +969,17 @@ function App() {
           ) : (
             <>
               {mine ? (
-                <div className="role">
-                  <strong style={{ color: teams[mine.team] }}>
+                <div
+                  className={
+                    "role " +
+                    (mine.team === "Mirages"
+                      ? "c3"
+                      : mine.team === "Anomalies"
+                        ? "c1"
+                        : "c0")
+                  }
+                >
+                  <strong>
                     {mine.team === "?"
                       ? "Camp secret"
                       : mine.team + " · " + mine.role}
@@ -1012,6 +1014,10 @@ function App() {
                       <div
                         key={i}
                         className={
+                          "c" +
+                          ([id, ...ids.filter((x) => x !== id)].indexOf(i) %
+                            6) +
+                          " " +
                           (s.users[i].dead ? "dead " : "") +
                           (phase === "verdict" && s.out.includes(i)
                             ? "gone "
@@ -1092,6 +1098,7 @@ function App() {
                                     }
                                   }}
                                 >
+                                  {picture(s.users[i])}
                                   {name(i)}
                                 </button>
                               ))}
@@ -1196,183 +1203,213 @@ function App() {
         if ((e.target as HTMLElement).closest("button")) chime(420);
       }}
     >
-      <Island night={night} move={move} />
-      <div className="brand">
-        <Logo />
-        <button className="training" onClick={() => open("settings")}>
-          {online ? <Radio size={16} /> : <Gamepad2 size={17} />}
-          {online ? "En ligne" : "Entraînement"}
-        </button>
-      </div>
-      <div className="actions">
-        <Icon
-          icon={sound ? Volume2 : VolumeX}
-          title={sound ? "Couper le son" : "Activer le son"}
-          click={mute}
-        />
-        <Icon
-          icon={night ? Sun : Moon}
-          title={night ? "Mode clair" : "Mode sombre"}
-          click={theme}
-        />
-        <Icon icon={Settings} title="Réglages" click={() => open("settings")} />
+      <div className="topbar">
+        <div className="topinner">
+          <div className="brand">
+            <Logo />
+            <button className="training" onClick={() => open("settings")}>
+              {online ? <Radio size={16} /> : <Gamepad2 size={17} />}
+              {online ? "En ligne" : "Entraînement"}
+            </button>
+          </div>
+          <nav>
+            <button className="active" onClick={() => open("list")}>
+              <Users />
+              {game ? "Joueurs" : "Hall"}
+            </button>
+            <button onClick={() => open("ranking")}>
+              <Trophy />
+              Classement
+            </button>
+            <button onClick={() => open("rules")}>
+              <BookOpen />
+              Règles
+            </button>
+          </nav>
+          <div className="actions">
+            <Icon
+              icon={sound ? Volume2 : VolumeX}
+              title={sound ? "Couper le son" : "Activer le son"}
+              click={mute}
+            />
+            <Icon
+              icon={night ? Sun : Moon}
+              title={night ? "Mode clair" : "Mode sombre"}
+              click={theme}
+            />
+            <Icon
+              icon={Settings}
+              title="Réglages"
+              click={() => open("settings")}
+            />
+            <button
+              className="myphoto"
+              aria-label="Mon profil"
+              title="Mon profil"
+              onClick={() => (mine ? choose(id) : closet())}
+            >
+              {picture(p)}
+            </button>
+          </div>
+        </div>
       </div>
       {!game ? (
-        <>
-          <div className="hallhead">
-            <h1>Hall d’attente</h1>
-            <button onClick={() => open("list")}>
-              <Users size={19} /> {ids.length} en ligne <span />{" "}
+        <div className="hall">
+          <div className="board">
+            <div className="hallhead">
+              <h1>Hall d’attente</h1>
+              <button className="readycount" onClick={() => open("list")}>
+                {phase === "hall" ? (
+                  <>
+                    <span>
+                      <b>
+                        {ready.length}/{joins.length}
+                      </b>{" "}
+                      prêts
+                    </span>
+                    <div className="meter">
+                      {Array.from(
+                        { length: Math.min(joins.length, 20) },
+                        (_, i) => (
+                          <i key={i} className={i < ready.length ? "on" : ""} />
+                        ),
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <span>{s.order.length} en partie</span>
+                )}
+              </button>
+            </div>
+            {s.announcement && <p className="announcement">{s.announcement}</p>}
+            <div className="deck">
+              {[id, ...ids.filter((i) => i !== id)].map((i, j) => {
+                const o = s.users[i],
+                  you = i === id,
+                  tag = status(i);
+                return (
+                  <button
+                    className={"card c" + (j % 6) + (you ? " you" : "")}
+                    key={i}
+                    onClick={() => (you ? closet() : choose(i))}
+                    title={you ? "Modifier mon profil" : name(i)}
+                    aria-label={
+                      name(i) +
+                      (tag ? " · " + tag : "") +
+                      (you ? " · Modifier mon profil" : "")
+                    }
+                  >
+                    <span className="num">
+                      {String(j + 1).padStart(2, "0")}
+                    </span>
+                    {you && (
+                      <span className="pen">
+                        <Pencil size={16} />
+                      </span>
+                    )}
+                    <div className="cardface">
+                      {picture(o)}
+                      {now - o.reactAt < 3000 && (
+                        <span className="reaction">
+                          {reactions[o.reaction]}
+                        </span>
+                      )}
+                    </div>
+                    <strong>{o.name}</strong>
+                    <div className="tag">
+                      {tag ? (
+                        <>
+                          {o.ready ? (
+                            <Check size={15} strokeWidth={3} />
+                          ) : tag === "Spectateur" ? (
+                            <Eye size={15} />
+                          ) : (
+                            <Gamepad2 size={15} />
+                          )}
+                          {tag}
+                        </>
+                      ) : you ? (
+                        p.name === "Toi" ? (
+                          "Mon profil"
+                        ) : (
+                          "Toi"
+                        )
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="controls">
               {phase === "hall" ? (
                 <>
-                  <Check strokeWidth={4} size={18} /> {ready.length}/
-                  {joins.length} prêts
+                  <button
+                    className="gold big"
+                    onClick={() =>
+                      send(
+                        "status",
+                        p.ready || (online && !p.join) ? "wait" : "ready",
+                      )
+                    }
+                  >
+                    <CircleCheck size={22} />
+                    {p.ready
+                      ? "Annuler"
+                      : online && !p.join
+                        ? "Rejoindre"
+                        : "Je suis prêt"}
+                  </button>
+                  <button
+                    className="spectate"
+                    onClick={() => send("status", p.watch ? "wait" : "watch")}
+                  >
+                    <Eye />
+                    {p.watch ? "Participer" : "Spectateur"}
+                  </button>
                 </>
               ) : (
-                <>{s.order.length} en partie</>
+                <>
+                  <button
+                    className="gold"
+                    onClick={() => send("status", "watch")}
+                  >
+                    <Eye /> Regarder
+                  </button>
+                  <button onClick={() => send("status", "queue")}>
+                    File d’attente
+                  </button>
+                </>
               )}
-            </button>
-            {s.announcement && <p>{s.announcement}</p>}
-          </div>
-          {ids
-            .filter(
-              (i) =>
-                !s.order.includes(i) && (!s.users[i].watch || phase === "hall"),
-            )
-            .map((i, j) => {
-              let o = s.users[i],
-                you = i === id;
-              return (
-                <button
-                  key={i}
-                  style={
-                    {
-                      left: o.x + "%",
-                      top: o.y + "%",
-                      zIndex: Math.round(o.y),
-                      animationDelay: -j * 0.23 + "s",
-                    } as any
-                  }
-                  className={"avatar " + (you ? "you" : "")}
-                  onClick={() => choose(i)}
-                >
-                  {you && <div className="pointer" />}
-                  {s.chat.at(-1)?.id === i &&
-                    !s.chat.at(-1).to &&
-                    now - s.chat.at(-1).at < 4000 && (
-                      <div className="bubble">{s.chat.at(-1).text}</div>
-                    )}
-                  {now - o.reactAt < 3000 && (
-                    <div className="reaction">{reactions[o.reaction]}</div>
-                  )}
-                  <div className="person">{picture(o)}</div>
-                  <span>
-                    {o.ready && <Check size={14} strokeWidth={4} />} {o.name}
-                  </span>
-                </button>
-              );
-            })}
-          <div className="dock">
-            <Icon
-              icon={BookOpen}
-              title="Règles du jeu"
-              fill="#98dcff"
-              click={() => open("rules")}
-            />
-            <Icon
-              icon={Trophy}
-              title="Classement"
-              fill="#ffcc46"
-              click={() => open("ranking")}
-            />
-            <Icon
-              icon={Shirt}
-              title="Personnaliser"
-              fill="#bc92ff"
-              click={closet}
-            />
-            <Icon
-              icon={Smile}
-              title="Réactions"
-              fill="#ffdc73"
-              click={() => open("emotes")}
-            />
-          </div>
-          <div className="chat">
-            {chat ? (
-              <div className="sheet chatwin">
-                <header>
-                  <MessageCircle size={19} />
-                  Chat du hall
-                  <Icon
-                    cls="flat"
-                    icon={ChevronDown}
-                    title="Réduire le chat"
-                    click={() => show(false)}
-                  />
-                </header>
-                {chatbox()}
-              </div>
-            ) : (
-              <Icon
-                icon={MessageCircle}
-                title="Chat du hall"
-                click={() => (innerWidth < 881 ? open("chat") : show(true))}
-              />
-            )}
-          </div>
-          <div className="controls">
-            {phase === "hall" ? (
-              <>
-                <button
-                  className="gold big"
-                  onClick={() =>
-                    send(
-                      "status",
-                      p.ready || (online && !p.join) ? "wait" : "ready",
-                    )
-                  }
-                >
-                  <Check strokeWidth={4} />
-                  {p.ready
-                    ? "Annuler"
-                    : online && !p.join
-                      ? "Rejoindre"
-                      : "Prêt !"}
-                </button>
-                <button
-                  className="spectate"
-                  onClick={() => send("status", p.watch ? "wait" : "watch")}
-                >
-                  <Eye />
-                  {p.watch ? "Participer" : "Spectateur"}
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  className="gold"
-                  onClick={() => send("status", "watch")}
-                >
-                  <Eye /> Regarder
-                </button>
-                <button onClick={() => send("status", "queue")}>
-                  File d’attente
-                </button>
-              </>
-            )}
-          </div>
-          {phase === "hall" && p.join && online && (
-            <button className="leave" onClick={() => send("status", "hall")}>
-              Quitter la file
-            </button>
-          )}
-          {p.watch && phase === "hall" && (
-            <div className="spectext">
-              Spectateur · la partie commencera sans toi
             </div>
-          )}
-        </>
+            {phase === "hall" && p.join && online && (
+              <button className="leave" onClick={() => send("status", "hall")}>
+                Quitter la file
+              </button>
+            )}
+            {p.watch && phase === "hall" && (
+              <div className="spectext">
+                Spectateur · la partie commencera sans toi
+              </div>
+            )}
+          </div>
+          <aside className="chatwin sheet">
+            <header>
+              <span className="chatheading">
+                <MessageCircleMore size={22} />
+                Discussion
+              </span>
+              <button onClick={() => open("list")} className="presence">
+                <i />
+                {ids.length} en ligne
+              </button>
+            </header>
+            {chatbox()}
+          </aside>
+          <button className="mobilechat" onClick={() => open("chat")}>
+            <MessageCircleMore />
+            Discussion · {ids.length} en ligne
+          </button>
+        </div>
       ) : (
         <div className="center playing">{gameUI()}</div>
       )}

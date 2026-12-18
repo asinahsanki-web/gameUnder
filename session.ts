@@ -15,21 +15,30 @@ const s: any = room(),
 let publish,
   fail,
   autoAt = 0,
-  previous = "",
+
   nextGame = 0;
 const bots = ["Yuki", "Mango", "Nino", "Mochi", "Luna"];
 s.users[me] = {
   ...player("Toi"),
+  portrait: 1,
   ...JSON.parse(localStorage.getItem("ekko.ave") || "{}"),
   join: Date.now(),
 };
 bots.forEach(
   (name, j) =>
-    (s.users[name] = { ...player(name, j + 1), join: 1, ready: true }),
+    (s.users[name] = {
+      ...player(name, j + 1),
+      portrait: [3, 2, 4, 0, 5][j],
+      join: 1,
+      ready: true,
+    }),
 );
 s.chat = [
-  { id: "Yuki", text: "On joue ? 👀" },
-  { id: "Mango", text: "Toujours prêt !" },
+  { id: "Yuki", text: "Coucou tout le monde ! 👋", at: Date.now() - 180000 },
+  { id: "Nino", text: "On lance une partie ?", at: Date.now() - 124000 },
+  { id: "Luna", text: "Je suis prête !", at: Date.now() - 81000 },
+  { id: "Mango", text: "Cette fois, je me méfie 😂", at: Date.now() - 45000 },
+  { id: "Mochi", text: "On n’attend plus que toi 👀", at: Date.now() - 8000 },
 ];
 const snapshot = () => structuredClone({ ...view(s, me, Date.now()), id: me });
 export const initial = online ? null : snapshot();
@@ -50,6 +59,8 @@ function save() {
     day,
     daily,
     winbonus,
+    portrait,
+    photo,
   } = s.users[me];
   localStorage.setItem(
     "ekko.ave",
@@ -69,6 +80,8 @@ function save() {
       day,
       daily,
       winbonus,
+      portrait,
+      photo,
     }),
   );
 }
@@ -198,6 +211,7 @@ function step() {
   }
   autoAt = now + (s.phase === "indice" ? 1350 : 850);
 }
+const pictures = new Map<string, string>();
 let busy = Promise.resolve(),
   subscription = false;
 export async function google() {
@@ -250,7 +264,11 @@ export function send(type, value?: any) {
         Object.assign(s, room(), { users: s.users });
         location.reload();
         return true;
-      } else act(s, me, task(type, value), Date.now());
+      } else {
+        act(s, me, task(type, value), Date.now());
+        if (type === "profile" && value.photo !== undefined)
+          s.users[me].photo = value.photo;
+      }
       save();
       publish(snapshot());
       return true;
@@ -272,6 +290,24 @@ export function send(type, value?: any) {
       if (r.error) throw Error(r.error);
       sessionStorage.removeItem("ekko.invite");
       last = Date.now();
+      const images = Object.entries(r.users) as [string, any][];
+      const missing = images
+        .filter(([, u]) => u.photoId && !pictures.has(u.photoId))
+        .map(([i]) => i);
+      while (missing.length) {
+        try {
+          const res = await request({
+            type: "photos",
+            value: missing.splice(0, 30),
+          });
+          for (const [version, photo] of Object.entries(res.photos || {}))
+            pictures.set(version, photo as string);
+        } catch {
+          break;
+        }
+      }
+      for (const [, u] of images)
+        if (u.photoId) u.photo = pictures.get(u.photoId);
       publish(r);
       return true;
     } catch (e) {

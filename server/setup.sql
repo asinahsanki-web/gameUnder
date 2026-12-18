@@ -19,3 +19,4 @@ do $$ begin
  alter publication supabase_realtime add table public.ekko_signal;
  end if;
 end $$;
+alter table public.ekko_state add column if not exists portraits jsonb not null default '{}'::jsonb;

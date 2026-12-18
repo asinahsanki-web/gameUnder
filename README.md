@@ -4,7 +4,7 @@ Jeu de bluff en français pour une communauté privée. Le hall accueille une se
 
 ## Lancer le jeu
 
-Avec Node 22 ou 24, exécuter `npm ci`, `npm test`, puis `npm run dev`. Pour lancer une partie d’essai, cliquer sur **Prêt !**. Le bouton lune change l’ambiance. Cliquer sur le sol déplace le personnage. Le vêtement ouvre le choix du pseudo, des couleurs et des accessoires.
+Avec Node 22 ou 24, exécuter `npm ci`, `npm test`, puis `npm run dev`. Pour lancer une partie d’essai, cliquer sur **Je suis prêt**. Le bouton lune change l’ambiance. Cliquer sur sa carte ouvre l’éditeur du pseudo et de la photo. Choisir un portrait ou importer une image, puis faire glisser et zoomer avant de valider. Les six photos de démonstration sont générées.
 
 L’adresse locale ouvre l’entraînement par défaut. Ajouter `?online` pour accéder à la communauté. Sur Netlify, le mode en ligne est sélectionné par défaut. Ajouter `?demo` pour essayer sans accès à la base commune.
 
@@ -18,7 +18,7 @@ L’adresse locale ouvre l’entraînement par défaut. Ajouter `?online` pour a
 
 ## Architecture
 
-React et TypeScript pour le client, Canvas 2D et sprites SVG pour l’île. Le client n’utilise que la clé publiable. La fonction Supabase ekko contrôle l’identité Google, les rôles, les pouvoirs, les phases, les votes et les récompenses. Le signal Realtime ne transporte qu’un numéro de révision.
+React et TypeScript pour le client, cartes CSS et dessins vectoriels. Le client recadre la photo en JPEG de 320 × 320 pixels. Les photos du jeu privé restent séparées des réponses de synchronisation et sont récupérées par les comptes inscrits uniquement. Le client n’utilise que la clé publiable. La fonction Supabase ekko contrôle l’identité Google, les rôles, les pouvoirs, les phases, les votes et les récompenses. Le signal Realtime ne transporte qu’un numéro de révision.
 
 Les deux tables de server/setup.sql et la fonction server/index.ts avec server/game.js sont à déployer séparément du client. La fonction valide elle-même la session auprès de Supabase Auth. La seule action avant authentification est la validation du code de première inscription. Les secrets d’administration restent côté serveur. Pour un nouveau projet, définir owner_email en minuscules dans ekko_state, ligne 1, depuis la console privée, et remplacer les paramètres publics de session.ts.
 

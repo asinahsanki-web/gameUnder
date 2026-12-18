@@ -15,7 +15,7 @@ export const modes = {
   Duo: "Deux Amoureux peuvent se parler. Si l’un tombe, l’autre aussi.",
   Trahison:
     "Deux Amoureux de camps opposés gagnent ensemble en survivant seuls.",
-  Picasso: "Dessine ton indice en pixel art.",
+  Picasso: "Dessine ton indice à main levée.",
   Survie: "Chaque joueur a deux vies. Un vote enlève une vie.",
   Compétitif: "Descriptions courtes, aucun pouvoir et récompenses doublées.",
   Tournoi: "Les points des trois parties du tournoi s’additionnent.",
@@ -215,6 +215,7 @@ export function player(name, i = 0, now = Date.now()) {
     name,
     x,
     y,
+    portrait: -1,
     skin: i % 8,
     hat: i % 8,
     ready: false,
@@ -587,6 +588,17 @@ export function act(s, id, { type, value: v }, t) {
       !ids(s).some((i) => i !== id && norm(s.users[i].name) === norm(name)),
       "Pseudo déjà pris",
     );
+    if (v.portrait !== undefined) {
+      need(
+        Number.isInteger(v.portrait) && v.portrait >= -1 && v.portrait <= 5,
+        "Portrait indisponible",
+      );
+      if (v.photo !== undefined && v.photo !== null)
+        need(isPhoto(v.photo), "Image non valide");
+      p.portrait = v.portrait;
+      p.name = name;
+      return;
+    }
     need([v.skin, v.hat].every((k) => Number.isInteger(k) && k >= 0 && k <= 7));
     need(v.hat < 6 || p.owned.includes(v.hat));
     Object.assign(p, { name, skin: v.skin, hat: v.hat });
@@ -717,7 +729,14 @@ export function act(s, id, { type, value: v }, t) {
     return;
   }
   need(type === "say" && ["indice", "débat"].includes(phase));
-  let text = clean(v, phase === "indice" && s.mode === "Compétitif" ? 60 : 250);
+  let text = clean(
+    v,
+    phase === "indice" && s.mode === "Picasso"
+      ? 1800
+      : phase === "indice" && s.mode === "Compétitif"
+        ? 60
+        : 250,
+  );
   if (phase === "indice") {
     need(s.turn === id);
     need(
@@ -738,7 +757,8 @@ export function act(s, id, { type, value: v }, t) {
       );
     if (s.mode === "Picasso")
       need(
-        /^~[01]{225}$/.test(text) && text.includes("1"),
+        (/^~[01]{225}$/.test(text) && text.includes("1")) ||
+          (/^~v(?:[A-Za-z0-9_-]{2}|\.)+$/.test(text) && text.length > 5),
         "Dessine un indice",
       );
     if (s.event === "Sans la lettre E")
@@ -859,4 +879,13 @@ export function view(s, id, t) {
         }
       : {}),
   };
+}
+
+export function isPhoto(value) {
+  return (
+    typeof value === "string" &&
+    value.length >= 100 &&
+    value.length <= 135000 &&
+    /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(value)
+  );
 }

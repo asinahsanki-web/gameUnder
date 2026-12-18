@@ -76,7 +76,16 @@ Deno.serve(async (req) => {
         login: true,
       });
     for (let n = 0; n < 7; n++) {
-      const row = await db("ekko_state?id=eq.1");
+      const withPhoto =
+        b.type === "profile" &&
+        b.value?.portrait !== undefined &&
+        b.value?.photo !== undefined;
+      const row = await db(
+        "ekko_state?id=eq.1" +
+          (withPhoto
+            ? ""
+            : "&select=version,scene,banned,owner_email,code_hash"),
+      );
       if (row.banned.includes(id))
         return reply({ error: "Accès suspendu", login: true });
       const admin =
@@ -107,6 +116,23 @@ Deno.serve(async (req) => {
       }
       let p = s.users[id],
         old = p.seen;
+      if (b.type === "photos") {
+        if (changed || !Array.isArray(b.value) || b.value.length > 30)
+          return reply({ photos: {} });
+        const { portraits } = await db("ekko_state?id=eq.1&select=portraits");
+        const photos: Record<string, string> = {};
+        for (const userId of b.value) {
+          if (
+            typeof userId !== "string" ||
+            !/^[a-f0-9-]{36}$/.test(userId) ||
+            row.banned.includes(userId)
+          )
+            continue;
+          const version = s.users[userId]?.photoId;
+          if (version && portraits[userId]) photos[version] = portraits[userId];
+        }
+        return reply({ photos });
+      }
       if (admin && b.type === "admin") {
         let v = b.value;
         if (v.code && v.code.trim().length >= 10)
@@ -129,6 +155,16 @@ Deno.serve(async (req) => {
           s.announcement = v.announcement.slice(0, 140);
         else return reply({ error: "Paramètre invalide" });
       } else act(s, id, b, now);
+      if (withPhoto) {
+        if (b.value.photo === null) {
+          delete row.portraits[id];
+          delete p.photoId;
+        } else {
+          row.portraits[id] = b.value.photo;
+          p.photoId = crypto.randomUUID();
+        }
+        patch.portraits = row.portraits;
+      }
       const notify =
         changed ||
         b.type !== "sync" ||
