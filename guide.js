@@ -14,6 +14,7 @@ const power = (name, timing, scene, action, result) =>
   role(name, timing, scene, action, result, true);
 const card = (name, body, timing, scene, action, result) => ({
   name,
+  active: false,
   body,
   timing,
   scene,
@@ -220,7 +221,7 @@ export const variants = [
       card(
         "Chaos",
         "À chaque manche, lis la consigne de la table. Elle peut changer la façon de donner les indices ou masquer des informations.",
-        "Une question, un seul mot, trois mots maximum, des émojis ou l’interdiction du E peuvent être imposés. La panique réduit le temps à 5 secondes. Il existe aussi le vote secret et les indices anonymes.",
+        "Une question, un seul mot, trois mots maximum, des émojis ou l’interdiction du E peuvent être imposés. La panique réduit le temps à 5 secondes. Le vote secret masque les votants. Les indices anonymes sont mélangés et révélés ensemble après le dernier tour.",
         "La consigne est « Sans la lettre E ». Ton mot est « Abeille ».",
         "Essayer « miel »",
         "Refusé, « miel » contient un E ! Essaie plutôt « dard ». Les lettres accentuées comptent aussi.",

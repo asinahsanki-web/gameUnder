@@ -131,6 +131,44 @@ function colorFor(card) {
     }[card.kind] || "purple"
   );
 }
+// Only public card labels select an effect. Secret words and player names never do.
+const motions = {
+  mode: {
+    Classique: "toss",
+    Blitz: "dash",
+    Chaos: "twist",
+    Silence: "fade",
+    Mystère: "scan",
+    Psychologique: "fade",
+    "Double mot": "split",
+    Inversé: "twist",
+    "Double identité": "split",
+    Madagascar: "toss",
+    Infection: "scan",
+    Duo: "pulse",
+    Trahison: "dash",
+    Picasso: "trace",
+    Survie: "pulse",
+    Compétitif: "toss",
+    Tournoi: "toss",
+  },
+  role: {
+    Citoyen: "toss",
+    Détective: "scan",
+    Gardien: "pulse",
+    Juge: "tilt",
+    Mentaliste: "scan",
+    Médium: "pulse",
+    Messager: "dash",
+    Infiltré: "fade",
+    Caméléon: "twist",
+    Espion: "scan",
+    Saboteur: "tilt",
+    Bouffon: "tilt",
+    Fantôme: "fade",
+  },
+  link: { Amoureux: "pulse", Jumeaux: "split" },
+};
 function Emblem({ card, drawing }) {
   const Icon = drawing ? Dices : iconFor(card);
   return (
@@ -151,7 +189,10 @@ function Emblem({ card, drawing }) {
           />
         ))}
       </svg>
-      <div className="emblemface">
+      <div
+        className="emblemface"
+        data-motion={drawing ? undefined : motions[card.kind]?.[card.title]}
+      >
         <Icon
           strokeWidth={2.3}
           fill={Icon === Zap || Icon === Heart ? "white" : "none"}

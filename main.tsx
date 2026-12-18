@@ -27,7 +27,7 @@ import {
 import "./style.css";
 import "./match.css";
 import { Match, Confetti } from "./match";
-import { Intro, Reminder } from "./intro";
+import { Intro, Reminder, iconFor } from "./intro";
 import { Tutorial } from "./tutorial";
 import { Logo, Photo, Editor } from "./profile";
 import { Camera, Pencil, MessageCircleMore, Play } from "lucide-react";
@@ -113,6 +113,7 @@ function Input({
   submit,
   max = 250,
   button = "",
+  disabled = false,
   secret = false,
 }) {
   const [text, set] = state("");
@@ -121,7 +122,8 @@ function Input({
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        if (text.trim() && (await submit(text.trim())) !== false) set("");
+        if (!disabled && text.trim() && (await submit(text.trim())) !== false)
+          set("");
       }}
     >
       {emoji && (
@@ -159,7 +161,10 @@ function Input({
         placeholder={placeholder}
         onChange={(e) => set(e.target.value)}
       />
-      <button aria-label={button || "Envoyer"} disabled={!text.trim()}>
+      <button
+        aria-label={button || "Envoyer"}
+        disabled={disabled || !text.trim()}
+      >
         {button || <Send size={18} />}
       </button>
     </form>
@@ -328,6 +333,29 @@ function Login({ error }) {
     </div>
   );
 }
+function PowerResult({ mine }) {
+  const Glyph = iconFor({ kind: "role", title: mine.role });
+  const feedback =
+    mine.info ||
+    {
+      Gardien: "Protection activée pour ce vote.",
+      Messager: "Ta lettre anonyme est partie.",
+      Saboteur: "Trois mots maximum à la prochaine manche.",
+      Juge: "Le vote a été annulé.",
+      Caméléon: mine.word
+        ? "Ton mot est maintenant « " + mine.word + " »."
+        : "Tu as copié un joueur sans mot.",
+    }[mine.role];
+  return (
+    <div role="status" className="powerresult">
+      <Glyph />
+      <div>
+        <strong>Pouvoir utilisé</strong>
+        <div>{feedback}</div>
+      </div>
+    </div>
+  );
+}
 function App() {
   let [s, put] = state<any>(initial),
     [night, dark] = state(localStorage.theme === "night"),
@@ -373,10 +401,10 @@ function App() {
   }, [phase, secs]);
   effect(() => {
     open((current) => (current === "rules" && !game ? current : ""));
+    first("");
+    second("");
     if (phase && phase !== "hall") chime(phase === "vote" ? 950 : 490);
-    if (phase === "roulette") {
-      first("");
-      second("");
+    if (phase === "roulette" || phase === "hall") {
       note("");
     }
   }, [phase, s?.retry]);
@@ -396,6 +424,9 @@ function App() {
     );
     return true;
   }
+  effect(() => {
+    if (s?.phase === "fin") window.scrollTo({ top: 0, behavior: "instant" });
+  }, [phase]);
   effect(() => {
     if (s?.turn === id && id) chime(850);
   }, [s?.turn]);
@@ -455,9 +486,11 @@ function App() {
         : s.users[i].ready
           ? "Prêt"
           : "";
-  const joins = ids.filter((i) => s.users[i].join),
-    ready = joins.filter((i) => s.users[i].ready);
-  const seats = Math.max(3, joins.length);
+  const joins = ids
+      .filter((i) => s.users[i].join)
+      .sort((a, b) => s.users[a].join - s.users[b].join),
+    ready = joins.slice(0, 20).filter((i) => s.users[i].ready);
+  const seats = Math.min(20, Math.max(3, joins.length));
   function choose(i) {
     select(i);
     open("profile");
@@ -490,6 +523,12 @@ function App() {
     );
   }
   const scoreboard = s.directory || ids.map((i) => ({ ...s.users[i], id: i }));
+  const canTarget = (i) => {
+    if (!mine || !i || !s.order.includes(i) || i === id) return false;
+    if (mine.role === "Médium") return s.users[i].dead && !!s.lastWords?.[i];
+    if (["Gardien", "Messager"].includes(mine.role)) return !s.users[i].dead;
+    return true;
+  };
   function panel() {
     switch (modal) {
       case "list":
@@ -553,7 +592,7 @@ function App() {
                   </button>
                   {online &&
                     !mine &&
-                    !s.roles &&
+                    phase === "hall" &&
                     !s.order.includes(target) &&
                     !q.watch &&
                     !p.watch && (
@@ -638,21 +677,29 @@ function App() {
               value={word}
               onChange={(e) => note(e.target.value)}
             />
-            {s.order.map((i) => (
-              <div key={i}>
-                <b>{name(i)}</b>
-                <Messages
-                  items={s.clues.filter((e) => e.id === i)}
-                  name={() => ""}
-                />
+            <h3>Indices</h3>
+            {!s.clues.length && <p>Aucun indice dévoilé.</p>}
+            {s.clues.map((e, j) => (
+              <div className="bookentry" key={j}>
+                <b>
+                  {e.round} · {e.id ? name(e.id) : "Anonyme"}
+                </b>
+                {s.mode === "Picasso" && e.text.startsWith("~") ? (
+                  <Painting value={e.text} />
+                ) : (
+                  <div>{e.text}</div>
+                )}
               </div>
             ))}
             <h3>Votes précédents</h3>
             {s.history.map((v, j) => (
               <p key={j}>
-                {Object.entries(v)
-                  .map(([i, k]) => name(i) + " contre " + name(k))
-                  .join(" · ") || "Abstentions"}
+                {s.secretVotes?.includes(j) ||
+                (s.event === "Vote secret" && j === s.history.length - 1)
+                  ? "Vote secret"
+                  : Object.entries(v)
+                      .map(([i, k]) => name(i) + " contre " + name(k))
+                      .join(" · ") || "Abstentions"}
               </p>
             ))}
           </>
@@ -705,9 +752,12 @@ function App() {
                   Comment utiliser mon pouvoir ?
                 </button>
               )}
-              {mine.info && <p>{mine.info}</p>}
+              {mine.used && <PowerResult mine={mine} />}
               {powers.includes(mine.role) && !mine.used && (
                 <>
+                  {mine.role === "Médium" && !s.order.some(canTarget) && (
+                    <p>Attends qu’un joueur éliminé laisse un message.</p>
+                  )}
                   <p>
                     {
                       {
@@ -740,13 +790,11 @@ function App() {
                       }}
                     >
                       <option value="">Choisir une cible</option>
-                      {s.order
-                        .filter((i) => i !== id)
-                        .map((i) => (
-                          <option key={i} value={i}>
-                            {name(i)}
-                          </option>
-                        ))}
+                      {s.order.filter(canTarget).map((i) => (
+                        <option key={i} value={i}>
+                          {name(i)}
+                        </option>
+                      ))}
                     </select>
                   )}
                   {mine.role === "Détective" && (
@@ -767,6 +815,7 @@ function App() {
                   )}
                   {mine.role === "Messager" ? (
                     <Input
+                      disabled={!canTarget(a1) || phase === "verdict"}
                       placeholder="Ta lettre"
                       max={140}
                       submit={(text) => send("power", { target: a1, text })}
@@ -782,7 +831,7 @@ function App() {
                           "Caméléon",
                           "Médium",
                         ].includes(mine.role) &&
-                          !a1) ||
+                          !canTarget(a1)) ||
                         (mine.role === "Détective" && (!a2 || a1 === a2))
                       }
                       onClick={() => send("power", { target: a1, other: a2 })}
@@ -794,18 +843,26 @@ function App() {
                   )}
                 </>
               )}
-              {mine.used && <p>Pouvoir utilisé.</p>}
+
               <Messages name={name} items={s.private} />
               {mine.link && (
                 <>
                   <h3>
                     {mine.mark} · {name(mine.link)}
                   </h3>
-                  <Input
-                    placeholder="Message secret…"
-                    max={140}
-                    submit={(v) => send("secret", v)}
-                  />
+                  {s.users[mine.link]?.dead ? (
+                    <p>Ton partenaire a quitté la table.</p>
+                  ) : mine.mark === "Jumeaux" && mine.sent === s.round ? (
+                    <p>
+                      Message envoyé. Tu pourras réécrire à la prochaine manche.
+                    </p>
+                  ) : (
+                    <Input
+                      placeholder="Message secret…"
+                      max={140}
+                      submit={(v) => send("secret", v)}
+                    />
+                  )}
                 </>
               )}
             </>
@@ -939,11 +996,20 @@ function App() {
         />
       );
 
+    const hits = s.order
+      .map((i) => ({
+        i,
+        n: s.history.filter((v) => s.roles[v[i]]?.team === "Mirages").length,
+      }))
+      .sort((a, b) => b.n - a.n);
+    const podium = Object.entries<number>(s.tourney?.scores || {}).sort(
+      (a, b) => b[1] - a[1],
+    );
     return (
       <section key={phase} className={"play sheet scene " + phase}>
         <div className="gametop">
           <span>
-            {s.mode} · {s.round}
+            {s.mode} · Manche {s.round}
           </span>
           <strong>Résultats</strong>
           <span className={secs <= 5 ? "urgent" : ""}>
@@ -953,10 +1019,17 @@ function App() {
         </div>
         <div className="gamebody">
           <div className="tcenter">
-            <Confetti />
+            {(!mine || mine.won) && <Confetti />}
             <div className="victory">
-              <Token kind="ranking" />
-              <h2>Victoire · {s.winner}</h2>
+              {(!mine || mine.won) && <Token kind="ranking" />}
+              <h2>
+                {mine
+                  ? mine.won
+                    ? "Tu as gagné !"
+                    : "Tu as perdu"
+                  : "Résultats"}
+              </h2>
+              <p>Victoire · {s.winner}</p>
               {mine && (
                 <div className="gains">
                   <span>+{s.roles[id].gain} XP</span>
@@ -971,19 +1044,12 @@ function App() {
                 </div>
               )}
             </div>
-            <p>
-              Enquêteur de la partie ·{" "}
-              {name(
-                [...s.order].sort(
-                  (i, j) =>
-                    s.history.filter((v) => s.roles[v[j]]?.team === "Mirages")
-                      .length -
-                    s.history.filter((v) => s.roles[v[i]]?.team === "Mirages")
-                      .length,
-                )[0],
+            {hits[0]?.n > 0 &&
+              hits[0]?.n !== hits[1]?.n &&
+              !s.secretVotes?.length && (
+                <p>Enquêteur de la partie · {name(hits[0].i)}</p>
               )}
-            </p>
-            <p>
+            <p className="finalwords">
               Échos · {s.pair[0]} &nbsp; Mirages · {s.pair[1]}
             </p>
             {s.order.map((i) => (
@@ -1000,17 +1066,39 @@ function App() {
               </div>
             ))}
             {s.tourney && (
-              <p>Tournoi · {s.tourney.left} partie(s) restante(s)</p>
+              <section className="tourney">
+                <h3>
+                  Tournoi ·{" "}
+                  {s.tourney.left
+                    ? "Partie " + (3 - s.tourney.left) + " sur 3"
+                    : "Classement final"}
+                </h3>
+                {podium.map(([i, score]) => (
+                  <div key={i}>
+                    {score === podium[0][1] ? "🏆 " : ""}
+                    {name(i)} · {score} pts
+                  </div>
+                ))}
+              </section>
             )}
-            <button
-              className="gold"
-              onClick={() => (online ? open("book") : send("back"))}
-            >
-              {online ? "Voir les votes" : "Revenir au hall"}
-            </button>
           </div>
         </div>
-        {controls}
+        <footer className="resultactions">
+          <button onClick={() => open("book")}>
+            <NotebookPen size={17} />
+            Carnet
+          </button>
+          {!online ? (
+            <button className="gold" onClick={() => send("back")}>
+              <Home size={17} />
+              Revenir au hall
+            </button>
+          ) : mine ? (
+            <span>Retour au hall dans {secs} s</span>
+          ) : (
+            controls
+          )}
+        </footer>
       </section>
     );
   }
@@ -1179,6 +1267,12 @@ function App() {
                 </>
               )}
             </div>
+            {phase === "hall" && online && joins.indexOf(id) >= 20 && (
+              <p className="minplayers">
+                La table est pleine. Ta place dans la file ·{" "}
+                {joins.indexOf(id) - 19}
+              </p>
+            )}
             {phase === "hall" && p.join && online && (
               <button className="leave" onClick={() => send("status", "hall")}>
                 Quitter la file
@@ -1253,4 +1347,6 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+export { Input, Messages, Painting, PowerResult };
+const root = document.getElementById("root");
+if (root) createRoot(root).render(<App />);

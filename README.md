@@ -43,3 +43,9 @@ Le serveur distingue les actions `clue` et `debate` et contrôle les numéros de
 À sa première inscription, chaque membre découvre une mini-manche privée avant de personnaliser son profil. Les exercices ne publient rien dans la partie. Terminer ou passer le tutoriel enregistre ce choix sur le compte. Les profils plus anciens peuvent le lancer depuis **Règles**. La version d’entraînement enregistre le choix dans le navigateur.
 
 La table de jeu regroupe les cartes en deux rangées pour les petits groupes et ajoute des rangées pour les parties plus nombreuses. Le jeton central indique la phase. Le hall conserve sa disposition habituelle.
+
+## Vérification avant ouverture
+
+Exécuter `npm run typecheck`, `npm test` et `npm run build`. Après `npm run dev`, ouvrir `/tests/visual.html?demo` pour vérifier les animations et le placement des cartes sur quatre largeurs d’écran. Ajouter `&reduce` pour simuler la réduction des animations. Ces vérifications utilisent des personnages fictifs et sont exclues de la version publiée.
+
+Avant d’accueillir les joueurs, déployer ensemble `server/index.ts` et `server/game.js` dans la fonction Supabase `ekko`. Netlify publie uniquement le client. Tester ensuite les inscriptions et une partie avec plusieurs comptes distincts.

@@ -559,3 +559,178 @@
     transition: none !important;
   }
 }
+
+.emblemface[data-motion] svg {
+  animation-duration: 0.94s;
+  animation-delay: 0.3s;
+  animation-timing-function: cubic-bezier(0.18, 0.72, 0.28, 1);
+}
+.emblemface[data-motion="toss"] svg {
+  animation-name: tossMark;
+}
+.emblemface[data-motion="dash"] svg {
+  animation-name: dashMark;
+}
+.emblemface[data-motion="twist"] svg {
+  animation-name: twistMark;
+}
+.emblemface[data-motion="fade"] svg {
+  animation-name: fadeMark;
+}
+.emblemface[data-motion="scan"] svg {
+  animation-name: scanMark;
+}
+.emblemface[data-motion="split"] svg {
+  animation-name: splitMark;
+}
+.emblemface[data-motion="pulse"] svg {
+  animation-name: pulseMark;
+}
+.emblemface[data-motion="trace"] svg {
+  animation-name: traceMark;
+}
+.emblemface[data-motion="tilt"] svg {
+  animation-name: tiltMark;
+}
+@keyframes tossMark {
+  0% {
+    transform: translateY(20%) scale(0.4) rotate(-26deg);
+  }
+  45% {
+    transform: translateY(-18%) rotate(10deg);
+  }
+  70% {
+    transform: translateY(4%);
+  }
+}
+@keyframes dashMark {
+  0% {
+    transform: translate(-58%, 46%) rotate(20deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(15%, -14%) scale(1.16);
+  }
+}
+@keyframes twistMark {
+  0% {
+    transform: rotate(-190deg) scale(0.6);
+  }
+  70% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes fadeMark {
+  0%,
+  18% {
+    opacity: 0.1;
+    transform: translateY(25%);
+    filter: blur(5px);
+  }
+  70% {
+    transform: translateY(-10%);
+  }
+}
+@keyframes scanMark {
+  25% {
+    transform: translate(-16%, 10%) rotate(-10deg);
+  }
+  64% {
+    transform: translate(16%, -12%) rotate(10deg) scale(1.12);
+  }
+}
+@keyframes splitMark {
+  0% {
+    transform: scaleX(0.05);
+  }
+  55% {
+    transform: scaleX(1.15);
+    filter: drop-shadow(10px 3px 0 #ffffff66) drop-shadow(-10px 3px 0 #ffffff66);
+  }
+}
+@keyframes pulseMark {
+  23%,
+  58% {
+    transform: scale(1.26);
+  }
+  39%,
+  83% {
+    transform: scale(0.96);
+  }
+}
+@keyframes traceMark {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    rotate: -30deg;
+  }
+  70%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    rotate: 0deg;
+  }
+}
+@keyframes tiltMark {
+  0%,
+  44% {
+    transform: rotate(-19deg);
+  }
+  23%,
+  66% {
+    transform: rotate(17deg);
+  }
+  82% {
+    transform: rotate(-5deg);
+  }
+}
+@media (max-width: 440px) {
+  .introtrack button {
+    font-size: clamp(0.635rem, 3.05vw, 0.84rem);
+    letter-spacing: -0.03em;
+  }
+  .introtrack:has(button:nth-child(6)) button {
+    font-size: clamp(0.57rem, 2.62vw, 0.77rem);
+  }
+  .introtrack:has(button:nth-child(6)) button:nth-last-child(2) {
+    flex: 1.32;
+  }
+  .introtrack button[aria-label*="Spectateur"],
+  .introtrack button[aria-label*="Discussion"] {
+    flex: 1.28;
+  }
+  .introbtn {
+    padding-inline: 7px;
+    font-size: 0.92rem;
+  }
+}
+@media (max-height: 760px) and (max-width: 530px) {
+  .world .playing:has(.intro) {
+    padding: 8px 12px 14px;
+  }
+  .introtrack {
+    margin-bottom: 16px;
+  }
+  .introactions {
+    margin-top: 21px;
+  }
+  .frontcard {
+    min-height: min(52dvh, 360px);
+    padding: 27px 15px 19px;
+  }
+  .frontcard h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(1.9rem, 9.7vw, 2.7rem);
+  }
+  .frontcard h1.midtitle {
+    font-size: clamp(1.55rem, 7.5vw, 2.15rem);
+  }
+  .frontcard h1.longtitle {
+    font-size: clamp(1.4rem, 6.7vw, 2rem);
+  }
+  .frontcard p {
+    line-height: 1.4;
+  }
+  .emblem {
+    width: clamp(62px, 12dvh, 95px);
+    margin-bottom: 7px;
+  }
+}

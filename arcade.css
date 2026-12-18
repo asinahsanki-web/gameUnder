@@ -1855,3 +1855,164 @@ main.world.night {
     animation: none !important;
   }
 }
+
+.powerresult,
+.modechange,
+.tourney {
+  background: var(--subtle);
+  border-radius: 16px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+  animation: stamp 0.42s ease-out;
+  margin: 10px 0 14px;
+}
+.powerresult {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.powerresult svg {
+  flex: none;
+  color: var(--brand);
+  animation: pulseMark 0.94s ease-out;
+}
+.modechange {
+  font: 650 1rem Outfit;
+  color: var(--ink);
+}
+.bookentry {
+  margin: 9px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--subtle);
+  overflow-wrap: anywhere;
+}
+.bookentry b {
+  color: var(--brand);
+  font-size: 0.85rem;
+}
+.bookentry .drawing {
+  margin: 6px 0;
+}
+.finalwords,
+.gametop span,
+.verdictbox,
+.victory h2,
+.panel-powers {
+  overflow-wrap: anywhere;
+}
+.world .victory p {
+  font: 690 1.1rem Outfit;
+  margin: 2px auto 10px;
+}
+.world .tourney h3 {
+  margin: 2px 0 9px;
+}
+.world .tourney div {
+  font: 640 0.96rem/1.6 Outfit;
+}
+.world .scene .row small {
+  text-align: right;
+}
+.world .stage-3 .vote-count {
+  pointer-events: none;
+}
+.world .sectiontitle > h2 {
+  flex: none;
+}
+.world .sectiontitle .myword {
+  min-width: 0;
+}
+.world .myword b {
+  max-width: 100%;
+}
+@media (max-width: 530px) {
+  .world .myword {
+    max-width: 57%;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    text-align: right;
+    gap: 3px;
+  }
+  .world .myword b {
+    font-size: 0.94rem;
+  }
+  .world .roundtag small {
+    overflow-wrap: anywhere;
+  }
+  .world .roundtag {
+    min-width: 0;
+  }
+  .world .steps {
+    flex: none;
+  }
+  .world .matchhead .countdown {
+    flex: none;
+  }
+  .world .cue .sketch button {
+    font-size: 0.88rem;
+    padding: 10px;
+  }
+  .world .bench .cluebubble .drawing {
+    width: 100%;
+    max-width: 94px;
+  }
+  .world .bench .cluebubble:has(.sketch) {
+    width: 100%;
+  }
+  .world .stage-3 .vote-count {
+    top: 4px;
+    right: 4px;
+  }
+  .world .stage-3 .lives,
+  .world .stage-2 .lives {
+    left: 4px;
+    top: 24px;
+    font-size: 0.63rem;
+  }
+}
+
+.resultactions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 13px 10px 17px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  font: 640 0.97rem Outfit;
+}
+.resultactions .bar {
+  padding: 0;
+  border: 0;
+}
+.resultactions > button {
+  gap: 7px;
+  padding: 12px 18px;
+  background: var(--subtle);
+}
+.world .resultactions .gold {
+  background: linear-gradient(175deg, #ffec73, #ffbf21);
+  color: #392042;
+  font: 800 1.07rem Outfit;
+  box-shadow: 0 4px #e89219;
+}
+.gains {
+  flex-wrap: wrap;
+}
+@media (max-width: 530px) {
+  .resultactions {
+    gap: 8px;
+  }
+  .resultactions > button,
+  .world .resultactions .gold {
+    padding: 11px;
+    font-size: 0.92rem;
+  }
+  .world .gametop {
+    gap: 10px;
+  }
+  .world .gametop > span:last-child {
+    flex: none;
+  }
+}

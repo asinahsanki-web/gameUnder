@@ -199,26 +199,11 @@ export function room() {
     tourney: null,
   };
 }
-export const spots = [
-  [50, 68],
-  [34, 54],
-  [64, 51],
-  [73, 68],
-  [46, 48],
-  [28, 72],
-  [58, 76],
-  [59, 58],
-];
-export function player(name, i = 0, now = Date.now()) {
-  let [x, y] = spots[i] || [27 + ((i * 19) % 48), 48 + ((i * 13) % 29)];
+export function player(name, _index = 0, now = Date.now()) {
   return {
     name,
-    x,
-    y,
     portrait: -1,
     tutorialPending: true,
-    skin: i % 8,
-    hat: i % 8,
     ready: false,
     join: false,
     watch: false,
@@ -227,7 +212,6 @@ export function player(name, i = 0, now = Date.now()) {
     wins: 0,
     games: 0,
     coins: 0,
-    owned: [],
     friends: [],
   };
 }
@@ -266,6 +250,8 @@ function start(s, t) {
   s.logs = [];
   s.ghost = [];
   s.history = [];
+  s.secretVotes = [];
+  s.blindRounds = {};
   s.roles = {};
   s.votes = {};
   s.private = [];
@@ -291,7 +277,12 @@ function start(s, t) {
         "Double mot",
         "Infection",
       ].includes(s.mode);
-  let sub = pick(words.filter((x) => x[0] !== pair[0]));
+  const sub = pick(
+    words.filter(
+      (x) => !x.slice(0, 2).some((w) => pair.slice(0, 2).includes(w)),
+    ),
+  );
+  s.secondPair = s.mode === "Double mot" ? sub.slice(0, 2) : null;
   for (const [j, i] of mix.entries()) {
     let team = j < k ? "Mirages" : "Échos",
       role = j < k ? "Infiltré" : "Citoyen";
@@ -368,6 +359,9 @@ function startClues(s, t) {
         ])
       : "";
   s.silenced = false;
+  s.out = [];
+  s.result = null;
+  s.note = "";
   next(s, t);
 }
 function next(s, t) {
@@ -385,7 +379,23 @@ function next(s, t) {
             ? 35
             : 15,
     );
-  else set(s, "débat", t, s.mode === "Blitz" ? 30 : 60);
+  else {
+    if (s.event === "Anonyme") {
+      // Reveal one shuffled batch without timestamps or seat numbers.
+      s.blindRounds ??= {};
+      s.blindRounds[s.round] = shuffle(
+        s.logs
+          .filter((e) => e.phase === "indice" && e.round === s.round)
+          .map((e) => ({
+            id: null,
+            round: e.round,
+            phase: "indice",
+            text: e.text,
+          })),
+      );
+    }
+    set(s, "débat", t, s.mode === "Blitz" ? 30 : 60);
+  }
 }
 function finish(s, t, winner, who) {
   s.winner = winner;
@@ -448,6 +458,7 @@ function check(s, t) {
   if (s.mode === "Infection" && s.round === 2 && l.length > 4) {
     let a = s.roles[pick(l.filter((i) => !m.includes(i)))];
     Object.assign(a, {
+      converted: true,
       team: "Mirages",
       role: "Infiltré",
       word: s.pair[1],
@@ -470,9 +481,11 @@ function tally(s, t) {
     ties = l.filter(
       (_, j) => n[j] === max && (!s.retry || s.targets.includes(l[j])),
     );
+  if (s.event === "Vote secret") (s.secretVotes ??= []).push(s.history.length);
   s.history.push({ ...s.votes });
   if (ties.length !== 1 && !s.retry) {
     s.retry = true;
+    s.predict = {};
     s.targets = ties;
     s.votes = {};
     return set(s, "vote", t, 10);
@@ -495,7 +508,12 @@ function tally(s, t) {
       if (v === id && s.users[p]) s.users[p].coins += 5;
   }
   s.predict = {};
-  set(s, "verdict", t, a.role === "Fantôme" && a.dead ? 15 : 8);
+  set(
+    s,
+    "verdict",
+    t,
+    (a.role === "Fantôme" && a.dead) || s.mode === "Mystère" ? 15 : 8,
+  );
 }
 function reset(s) {
   for (let i of s.order) {
@@ -512,6 +530,10 @@ function reset(s) {
   s.until = 0;
   s.votes = {};
   s.history = [];
+  s.secretVotes = [];
+  s.blindRounds = {};
+  s.note = "";
+  s.predict = {};
   s.lastWords = {};
   s.winner = null;
   s.round = 0;
@@ -624,15 +646,7 @@ export function act(s, id, { type, value: v }, t) {
       p.name = name;
       return;
     }
-    need([v.skin, v.hat].every((k) => Number.isInteger(k) && k >= 0 && k <= 7));
-    need(v.hat < 6 || p.owned.includes(v.hat));
-    Object.assign(p, { name, skin: v.skin, hat: v.hat });
-    return;
-  }
-  if (type === "buy") {
-    need([6, 7].includes(v) && !p.owned.includes(v) && p.coins >= 50);
-    p.coins -= 50;
-    p.owned.push(v);
+    p.name = name;
     return;
   }
   if (type === "friend") {
@@ -640,12 +654,6 @@ export function act(s, id, { type, value: v }, t) {
     p.friends = p.friends.includes(v)
       ? p.friends.filter((x) => x !== v)
       : [...p.friends, v];
-    return;
-  }
-  if (type === "move") {
-    need(!a && Number.isFinite(v.x) && Number.isFinite(v.y));
-    p.x = Math.min(79, Math.max(21, v.x));
-    p.y = Math.min(79, Math.max(46, v.y));
     return;
   }
   if (type === "react") {
@@ -672,7 +680,8 @@ export function act(s, id, { type, value: v }, t) {
     let audience = a || (p.watch && phase !== "hall") ? "ghost" : "chat";
     if (type === "dm") {
       need(
-        audience === "chat" &&
+        phase === "hall" &&
+          audience === "chat" &&
           ids(s).includes(v.to) &&
           !s.roles[v.to] &&
           !s.users[v.to].watch,
@@ -686,7 +695,12 @@ export function act(s, id, { type, value: v }, t) {
     return;
   }
   if (type === "predict") {
-    need(!playing && l.includes(v));
+    need(
+      !playing &&
+        (a?.dead || p.watch) &&
+        phase === "vote" &&
+        s.targets.includes(v),
+    );
     s.predict[id] = v;
     return;
   }
@@ -727,6 +741,8 @@ export function act(s, id, { type, value: v }, t) {
       role = a.role;
     if (!["Espion", "Mentaliste", "Saboteur", "Juge"].includes(role))
       need(b && v.target !== id);
+    if (["Gardien", "Messager"].includes(role))
+      need(!b.dead, "Choisis un joueur encore en lice");
     if (role === "Détective") {
       need(s.roles[v.other] && v.other !== v.target);
       a.info =
@@ -738,6 +754,7 @@ export function act(s, id, { type, value: v }, t) {
     else if (role === "Juge") {
       need(phase === "vote", "Attends le vote");
       s.votes = {};
+      s.predict = {};
       s.retry = false;
       set(s, "débat", t, 15);
     } else if (role === "Saboteur") s.silenced = true;
@@ -780,13 +797,22 @@ export function act(s, id, { type, value: v }, t) {
   if (phase === "indice") {
     need(s.turn === id);
     need(
-      !s.pair.slice(0, 2).some((x) => norm(text).includes(norm(x))) &&
-        !a.word.split(" + ").some((x) => x && norm(text).includes(norm(x))),
+      s.mode === "Picasso" ||
+        ![
+          ...s.pair.slice(0, 2),
+          ...(s.secondPair || []),
+          ...a.word.split(" + "),
+        ].some((x) => x && norm(text).includes(norm(x))),
       "Ne révèle pas le mot !",
     );
     need(
       !s.logs.some(
-        (e) => e.phase === phase && e.id === id && norm(e.text) === norm(text),
+        (e) =>
+          e.phase === phase &&
+          e.id === id &&
+          (s.mode === "Picasso"
+            ? e.text === text
+            : norm(e.text) === norm(text)),
       ),
       "Donne un nouvel indice",
     );
@@ -798,7 +824,8 @@ export function act(s, id, { type, value: v }, t) {
     if (s.mode === "Picasso")
       need(
         (/^~[01]{225}$/.test(text) && text.includes("1")) ||
-          (/^~v(?:[A-Za-z0-9_-]{2}|\.)+$/.test(text) && text.length > 5),
+          (/^~v(?:[A-Za-z0-9_-]{2})+(?:\.(?:[A-Za-z0-9_-]{2})+)*$/.test(text) &&
+            text.length > 5),
         "Dessine un indice",
       );
     if (s.event === "Sans la lettre E")
@@ -884,7 +911,18 @@ export function view(s, id, t) {
     targets: s.targets,
     event: s.event,
     retry: s.retry,
-    history: s.history,
+    history: s.history.map((v, i) => (s.secretVotes?.includes(i) ? {} : v)),
+    secretVotes: s.secretVotes || [],
+    voteCounts:
+      s.phase === "verdict"
+        ? Object.values(s.history.at(-1) || {}).reduce((counts, key) => {
+            counts[key] = (counts[key] || 0) + 1;
+            return counts;
+          }, {})
+        : {},
+    clueCount: s.logs.filter((e) => e.phase === "indice" && e.round === s.round)
+      .length,
+    infected: !!s.infected,
     mine,
     chat,
     private: s.private.filter((e) => e.to === id || e.id === id),
@@ -899,13 +937,15 @@ export function view(s, id, t) {
     discussion: s.logs.filter(
       (e) => e.phase === "débat" && e.round === s.round,
     ),
-    clues: s.logs
-      .filter((e) => e.phase === "indice")
-      .map((e) =>
-        s.event === "Anonyme" && e.round === s.round && !end
-          ? { ...e, id: null }
-          : e,
+    clues: [
+      ...s.logs.filter(
+        (e) =>
+          e.phase === "indice" &&
+          !s.blindRounds?.[e.round] &&
+          !(e.round === s.round && s.event === "Anonyme"),
       ),
+      ...Object.values(s.blindRounds || {}).flat(),
+    ].sort((x, y) => x.round - y.round),
     serverTime: t,
     ...(end
       ? {
@@ -919,7 +959,9 @@ export function view(s, id, t) {
               ];
             }),
           ),
-          pair: s.pair.slice(0, 2),
+          pair: s.pair
+            .slice(0, 2)
+            .map((w, i) => (s.secondPair ? w + " + " + s.secondPair[i] : w)),
         }
       : {}),
   };

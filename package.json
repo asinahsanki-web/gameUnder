@@ -5,16 +5,21 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
+    "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@supabase/supabase-js": "2.95.3",
+    "lucide-react": "0.468.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "lucide-react": "0.468.0",
-    "@supabase/supabase-js": "2.95.3",
-    "vite": "7.3.1",
     "typescript": "5.9.3",
-    "@fontsource-variable/outfit": "5.3.1",
-    "@fontsource-variable/plus-jakarta-sans": "5.3.1"
+    "vite": "7.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2"
   }
 }

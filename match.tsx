@@ -74,7 +74,7 @@ function Clock({ s, now, secs }) {
     </div>
   );
 }
-function ClosedDiscussion() {
+function ClosedDiscussion({ watch }) {
   return (
     <div className="closed-disc">
       <div className="chatart" aria-hidden="true">
@@ -87,8 +87,10 @@ function ClosedDiscussion() {
       </div>
       <b>Encore un peu de suspense…</b>
       <p>
-        La discussion s’ouvre après le dernier indice. Tu auras un message pour
-        défendre ton jeu ou accuser quelqu’un.
+        La discussion s’ouvre après le dernier indice.{" "}
+        {watch
+          ? "Tu peux discuter avec les autres spectateurs."
+          : "Tu auras un message pour te défendre ou accuser quelqu’un."}
       </p>
     </div>
   );
@@ -115,16 +117,20 @@ function Verdict({ s, name, Input }) {
           submit={(v) => send("last", v)}
         />
       )}
-      <details>
-        <summary>Détail des votes</summary>
-        {tally.length
-          ? tally.map(([i, j]) => (
-              <span key={i}>
-                {name(i)} <ArrowRight size={14} /> {name(j)}
-              </span>
-            ))
-          : "Abstentions"}
-      </details>
+      {s.event === "Vote secret" ? (
+        <strong>Vote secret · seuls les totaux sont visibles.</strong>
+      ) : (
+        <details>
+          <summary>Détail des votes</summary>
+          {tally.length
+            ? tally.map(([i, j]) => (
+                <span key={i}>
+                  {name(i)} <ArrowRight size={14} /> {name(j)}
+                </span>
+              ))
+            : "Abstentions"}
+        </details>
+      )}
     </div>
   );
 }
@@ -210,7 +216,7 @@ export function Match({
             <h2>
               Indices{" "}
               <small>
-                {clues.length}/{active.length}
+                {s.clueCount ?? clues.length}/{active.length}
               </small>
             </h2>
             {mine && !mine.dead ? (
@@ -234,6 +240,19 @@ export function Match({
               </div>
             )}
           </div>
+          {s.mode === "Infection" && s.infected && round === 3 && (
+            <div className="modechange" role="status">
+              {mine?.converted
+                ? "Tu deviens Mirage ! Ton mot a changé. Consulte Mes cartes."
+                : "Un Écho a rejoint les Mirages."}
+            </div>
+          )}
+          {talking && s.duration === 15 && (
+            <div className="modechange" role="status">
+              Le Juge a annulé le vote. La discussion reprend pendant 15
+              secondes.
+            </div>
+          )}
           <div className="cue" key={phase + turn + s.retry} aria-live="polite">
             {s.event && <span className="eventname">{s.event}</span>}
             {giving ? (
@@ -262,7 +281,7 @@ export function Match({
               ) : (
                 <b>
                   <span className="speaking" />
-                  {name(turn)} prépare son indice
+                  {anonymous ? "Un joueur" : name(turn)} prépare son indice
                   <Dots />
                 </b>
               )
@@ -293,13 +312,14 @@ export function Match({
           <Table phase={phase}>
             {seats.map((i, j) => {
               const u = users[i],
-                speaker = giving && turn === i;
+                speaker = giving && turn === i && (!anonymous || ownTurn);
               const clue = clues.find((e) => e.id === i);
               const canVote =
                 voting && s.targets.includes(i) && i !== id && !s.vote;
               const count = verdict
-                ? Object.values(s.history.at(-1) || {}).filter((v) => v === i)
-                    .length
+                ? (s.voteCounts?.[i] ??
+                  Object.values(s.history.at(-1) || {}).filter((v) => v === i)
+                    .length)
                 : 0;
               const out = verdict && s.out.includes(i);
               return (
@@ -378,9 +398,14 @@ export function Match({
           {anonymous && (
             <section className="anonymous">
               <h3>Indices anonymes</h3>
-              {clues.map((e, i) => (
-                <span key={i}>{clueContent(e)}</span>
-              ))}
+              {giving && (
+                <p>
+                  Les indices seront mélangés et dévoilés ensemble après le
+                  dernier tour.
+                </p>
+              )}
+              {!giving &&
+                clues.map((e, i) => <span key={i}>{clueContent(e)}</span>)}
             </section>
           )}
           <div className="toolbar">
@@ -415,7 +440,7 @@ export function Match({
             </small>
           </header>
           {giving ? (
-            <ClosedDiscussion />
+            <ClosedDiscussion watch={watch} />
           ) : (
             <div className="chatbody">
               {discussion.length ? (

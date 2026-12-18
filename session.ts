@@ -16,11 +16,19 @@ let publish,
   fail,
   autoAt = 0,
   nextGame = 0;
+function loadTrainingProfile() {
+  if (online) return {};
+  try {
+    return JSON.parse(localStorage.getItem("ekko.ave") || "{}");
+  } catch {
+    return {};
+  }
+}
 const bots = ["Yuki", "Mango", "Nino", "Mochi", "Luna"];
 s.users[me] = {
   ...player("Toi"),
   portrait: 1,
-  ...JSON.parse(localStorage.getItem("ekko.ave") || "{}"),
+  ...loadTrainingProfile(),
   join: Date.now(),
 };
 bots.forEach(
@@ -44,13 +52,10 @@ export const initial = online ? null : snapshot();
 function save() {
   let {
     name,
-    hat,
-    skin,
     coins,
     games,
     wins,
     xp,
-    owned,
     friends,
     found,
     votes,
@@ -62,29 +67,30 @@ function save() {
     portrait,
     photo,
   } = s.users[me];
-  localStorage.setItem(
-    "ekko.ave",
-    JSON.stringify({
-      name,
-      hat,
-      skin,
-      coins,
-      games,
-      wins,
-      xp,
-      owned,
-      friends,
-      found,
-      votes,
-      crystals,
-      day,
-      daily,
-      winbonus,
-      tutorialPending,
-      portrait,
-      photo,
-    }),
-  );
+  try {
+    localStorage.setItem(
+      "ekko.ave",
+      JSON.stringify({
+        name,
+        coins,
+        games,
+        wins,
+        xp,
+        friends,
+        found,
+        votes,
+        crystals,
+        day,
+        daily,
+        winbonus,
+        tutorialPending,
+        portrait,
+        photo,
+      }),
+    );
+  } catch {
+    fail?.("Entraînement non enregistré. Espace de stockage insuffisant.");
+  }
 }
 function step() {
   const now = Date.now(),
@@ -187,6 +193,49 @@ function step() {
     if (s.event === "Question obligatoire") hints = hints.map((h) => h + " ?");
     if (s.mode === "Silence" || s.event === "Emoji seulement")
       hints = ["😎", "💙", "🌞", "😍", "🍃", "💡", "✨", "🔥"];
+    // Never submit a house hint that directly names a secret word.
+    if (s.mode !== "Picasso") {
+      const normalize = (v: string) =>
+        v
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      const secrets = [...s.pair.slice(0, 2), ...(s.secondPair || [])].map(
+        normalize,
+      );
+      const allowed = (h) => !secrets.some((w) => normalize(h).includes(w));
+      hints = hints.filter(allowed);
+      if (
+        !hints.length ||
+        hints.every((h) =>
+          s.logs.some(
+            (e) => e.phase === "indice" && e.id === i && e.text === h,
+          ),
+        )
+      ) {
+        const extra = [
+          "Souvenir",
+          "Familial",
+          "Matin",
+          "Vacances",
+          "Chaud",
+          "Joli",
+          "Original",
+          "Grand",
+          "Parfois",
+          "Rond",
+        ];
+        hints.push(
+          ...extra
+            .filter(allowed)
+            .filter(
+              (h) =>
+                s.event !== "Sans la lettre E" || !normalize(h).includes("e"),
+            )
+            .map((h) => (s.event === "Question obligatoire" ? h + " ?" : h)),
+        );
+      }
+    }
     let text = chooseHint(hints);
     if (s.mode === "Picasso") {
       // Different continuous strokes for the demo players.
@@ -309,7 +358,7 @@ function step() {
     now + (s.phase === "indice" ? 1750 : s.phase === "débat" ? 1900 : 900);
 }
 const pictures = new Map<string, string>();
-let busy = Promise.resolve(),
+let busy: Promise<void | boolean> = Promise.resolve(),
   subscription = false;
 export async function google() {
   const { error } = await sup.auth.signInWithOAuth({
