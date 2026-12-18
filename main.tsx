@@ -26,6 +26,8 @@ import {
   Home,
 } from "lucide-react";
 import "./style.css";
+import "./match.css";
+import { Match, DrawMode, Confetti } from "./match";
 import { Logo, Photo, Editor } from "./profile";
 import { Camera, Pencil, MessageCircleMore, CircleCheck } from "lucide-react";
 import {
@@ -261,9 +263,9 @@ function Messages({ items, name, users = null, select = null }: any) {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [items.length, items.at(-1)?.text]);
   return (
-    <div className="messages" ref={box}>
+    <div className="messages" role="log" ref={box}>
       {items.map((e, i) => (
-        <div key={i} className="msg">
+        <div key={e.at ? e.id + "-" + e.at : i} className="msg">
           {users && (
             <button
               className="thumb"
@@ -389,7 +391,7 @@ function App() {
     if (phase === "roulette") {
       note("");
     }
-  }, [phase]);
+  }, [phase, s?.retry]);
   effect(() => {
     if (
       online &&
@@ -444,15 +446,7 @@ function App() {
       s.users[i]?.name ||
       s.directory?.find((j) => j.id === i)?.name ||
       "Joueur",
-    q = s.users[target],
-    canSay =
-      phase === "indice"
-        ? s.turn === id
-        : phase === "débat" &&
-          !s.logs.some(
-            (e) => e.phase === "débat" && e.round === s.round && e.id === id,
-          ),
-    round = s.logs.filter((e) => e.round === s.round);
+    q = s.users[target];
   const status = (i) =>
     s.order.includes(i)
       ? s.users[i].dead
@@ -514,9 +508,9 @@ function App() {
             </p>
             <p>
               <b>3. Convaincs les autres.</b> Tu as un seul message de
-              discussion par manche. Vote avant la fin du chrono. En cas
-              d’égalité, un second vote départage les suspects, puis le hasard
-              tranche.
+              discussion par manche, une fois tous les indices posés sur les
+              cartes. Vote avant la fin du chrono. En cas d’égalité, un second
+              vote départage les suspects, puis le hasard tranche.
             </p>
             <p>
               <b>4. Survis !</b> Les Échos gagnent en éliminant les Mirages. Les
@@ -702,9 +696,7 @@ function App() {
               <div key={i}>
                 <b>{name(i)}</b>
                 <Messages
-                  items={s.logs.filter(
-                    (e) => e.id === i && e.phase === "indice",
-                  )}
+                  items={s.clues.filter((e) => e.id === i)}
                   name={() => ""}
                 />
               </div>
@@ -895,10 +887,77 @@ function App() {
   function gameUI() {
     const link =
       mine && (mine.mark || powers.includes(mine.role) || s.private.length);
-    const last = phase === "verdict" && s.out?.includes(id) && !mine.last;
     const end = phase === "fin";
+    const controls = (
+      <div className="bar">
+        {!end && (
+          <>
+            <Icon
+              icon={NotebookPen}
+              click={() => open("book")}
+              title="Carnet"
+            />
+            {watch ? (
+              <button onClick={() => open("chat")}>
+                <MessageCircle /> Spectateurs
+              </button>
+            ) : (
+              <Icon icon={Smile} title="Réagir" click={() => open("emotes")} />
+            )}
+            {!!link && !watch && (
+              <button onClick={() => open("powers")}>Pouvoirs</button>
+            )}
+          </>
+        )}
+        {!mine && (
+          <>
+            <button onClick={() => send("status", p.join ? "watch" : "queue")}>
+              {p.join
+                ? "File · " +
+                  (joins
+                    .sort((a, b) => s.users[a].join - s.users[b].join)
+                    .indexOf(id) +
+                    1)
+                : "File d’attente"}
+            </button>
+            <button onClick={() => send("status", "hall")}>
+              <Home /> Hall
+            </button>
+          </>
+        )}
+        {!online && mine && (
+          <Icon
+            icon={LogOut}
+            title="Quitter l’entraînement"
+            click={() => location.reload()}
+          />
+        )}
+      </div>
+    );
+    if (["indice", "débat", "vote", "verdict"].includes(phase))
+      return (
+        <Match
+          key={s.serial + "-" + s.round}
+          {...{
+            s,
+            now,
+            secs,
+            name,
+            watch,
+            open,
+            select,
+            choose,
+            controls,
+            reactions,
+            Input,
+            Messages,
+            Painting,
+          }}
+        />
+      );
+
     return (
-      <section className="play sheet">
+      <section key={phase} className={"play sheet scene " + phase}>
         <div className="gametop">
           <span>
             {phase === "roulette" ? "Ekko" : s.mode}{" "}
@@ -914,18 +973,10 @@ function App() {
         </div>
         <div className="gamebody">
           {phase === "roulette" ? (
-            <div className="reveal">
-              <div className="wheel">?</div>
-              <h2>
-                {
-                  Object.keys(modes)[
-                    Math.floor(now / 280) % Object.keys(modes).length
-                  ]
-                }
-              </h2>
-            </div>
+            <DrawMode s={s} now={now} />
           ) : end ? (
             <div className="tcenter">
+              <Confetti />
               <Trophy size={50} fill="#ffc546" />
               <h2>Victoire · {s.winner}</h2>
               <p>
@@ -995,204 +1046,21 @@ function App() {
               ) : (
                 <h3>Mode spectateur</h3>
               )}
-              {phase === "secret" ? (
-                <div className="reveal">
-                  <div className="portrait">{picture(p)}</div>
-                  <h2>{s.mode}</h2>
-                  <p>{modes[s.mode]}</p>
-                  {mine?.role === "Bouffon" && (
-                    <b>Fais-toi éliminer pour gagner.</b>
-                  )}
-                  {mine?.role === "Fantôme" && (
-                    <b>Devine le mot en cas d’élimination.</b>
-                  )}
-                </div>
-              ) : (
-                <>
-                  <div className="seats">
-                    {s.order.map((i) => (
-                      <div
-                        key={i}
-                        className={
-                          "c" +
-                          ([id, ...ids.filter((x) => x !== id)].indexOf(i) %
-                            6) +
-                          " " +
-                          (s.users[i].dead ? "dead " : "") +
-                          (phase === "verdict" && s.out.includes(i)
-                            ? "gone "
-                            : "") +
-                          (s.turn === i ? "turn" : "")
-                        }
-                      >
-                        {picture(s.users[i])}
-                        <small>
-                          {name(i)}{" "}
-                          {s.mode === "Survie" ? s.users[i].life + "♥" : ""}
-                        </small>
-                        {now - s.users[i].reactAt < 3000 && (
-                          <em>{reactions[s.users[i].reaction]}</em>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  {s.event && <b>{s.event}</b>}
-                  {phase === "verdict" ? (
-                    <div className="tcenter">
-                      <h2>
-                        {s.note} · {name(s.result)}
-                      </h2>
-                      {s.out.map((i) => (
-                        <p key={i}>
-                          {name(i)} · {s.users[i].role || "Rôle caché"}{" "}
-                          {s.lastWords?.[i] && "« " + s.lastWords[i] + " »"}
-                        </p>
-                      ))}
-                      <p>
-                        {Object.entries(s.history.at(-1))
-                          .map(([i, j]) => name(i) + " contre " + name(j))
-                          .join(" · ") || "Abstentions"}
-                      </p>
-                      {last && (
-                        <Input
-                          max={100}
-                          placeholder={
-                            mine.role === "Fantôme"
-                              ? "Devine le mot…"
-                              : "Dernières paroles…"
-                          }
-                          submit={(v) => send("last", v)}
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    <>
-                      <Messages items={round} name={name} />
-                      {phase === "vote" ? (
-                        <>
-                          <h3>
-                            {s.retry ? "Égalité · " : ""}
-                            {watch
-                              ? "Ton pronostic"
-                              : s.vote
-                                ? "Vote confirmé · " + name(s.vote)
-                                : "Qui suspectes-tu ?"}
-                          </h3>
-                          <div className="votes">
-                            {s.targets
-                              .filter((i) => i !== id)
-                              .map((i) => (
-                                <button
-                                  key={i}
-                                  className={
-                                    s.prediction === i || s.vote === i
-                                      ? "gold"
-                                      : ""
-                                  }
-                                  disabled={!!s.vote}
-                                  onClick={() => {
-                                    if (watch) send("predict", i);
-                                    else {
-                                      select(i);
-                                      open("vote");
-                                    }
-                                  }}
-                                >
-                                  {picture(s.users[i])}
-                                  {name(i)}
-                                </button>
-                              ))}
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <h3>
-                            {phase === "indice"
-                              ? s.turn === id
-                                ? "À toi de décrire ton mot !"
-                                : name(s.turn) + " donne un indice…"
-                              : watch
-                                ? "Débat en cours"
-                                : canSay
-                                  ? "Un message pour convaincre !"
-                                  : "Message envoyé"}
-                          </h3>
-                          {canSay &&
-                            !watch &&
-                            (s.mode === "Picasso" && phase === "indice" ? (
-                              <Painting submit={(v) => send("say", v)} />
-                            ) : (
-                              <Input
-                                key={phase + s.round}
-                                placeholder={
-                                  phase === "débat"
-                                    ? "Ton unique message…"
-                                    : s.mode === "Silence"
-                                      ? "1 à 3 émojis…"
-                                      : "Ton indice…"
-                                }
-                                submit={(v) => send("say", v)}
-                              />
-                            ))}
-                        </>
-                      )}
-                    </>
-                  )}
-                </>
-              )}
+              <div className="reveal">
+                <div className="portrait">{picture(p)}</div>
+                <h2>{s.mode}</h2>
+                <p>{modes[s.mode]}</p>
+                {mine?.role === "Bouffon" && (
+                  <b>Fais-toi éliminer pour gagner.</b>
+                )}
+                {mine?.role === "Fantôme" && (
+                  <b>Devine le mot en cas d’élimination.</b>
+                )}
+              </div>
             </>
           )}
         </div>
-        <div className="bar">
-          {!end && (
-            <>
-              <Icon
-                icon={NotebookPen}
-                click={() => open("book")}
-                title="Carnet"
-              />
-              {watch ? (
-                <button onClick={() => open("chat")}>
-                  <MessageCircle /> Chat
-                </button>
-              ) : (
-                <Icon
-                  icon={Smile}
-                  title="Réagir"
-                  click={() => open("emotes")}
-                />
-              )}
-              {!!link && !watch && (
-                <button onClick={() => open("powers")}>Pouvoirs</button>
-              )}
-            </>
-          )}
-          {!mine && (
-            <>
-              <button
-                onClick={() => send("status", p.join ? "watch" : "queue")}
-              >
-                {p.join
-                  ? "File · " +
-                    (joins
-                      .sort((a, b) => s.users[a].join - s.users[b].join)
-                      .indexOf(id) +
-                      1)
-                  : "File d’attente"}
-              </button>
-              <button onClick={() => send("status", "hall")}>
-                <Home /> Hall
-              </button>
-            </>
-          )}
-          {!online && mine && (
-            <Icon
-              icon={LogOut}
-              title="Quitter l’entraînement"
-              click={() => location.reload()}
-            />
-          )}
-        </div>
+        {controls}
       </section>
     );
   }
@@ -1289,6 +1157,7 @@ function App() {
                   tag = status(i);
                 return (
                   <button
+                    style={{ animationDelay: Math.min(j, 6) * 55 + "ms" }}
                     className={"card c" + (j % 6) + (you ? " you" : "")}
                     key={i}
                     onClick={() => (you ? closet() : choose(i))}
@@ -1417,13 +1286,15 @@ function App() {
         <div className="center modal" onClick={() => open("")}>
           <section
             role="dialog"
-            aria-label={labels[modal]}
+            aria-label={
+              modal === "chat" && game ? "Spectateurs" : labels[modal]
+            }
             aria-modal="true"
             className="sheet panel"
             onClick={(e) => e.stopPropagation()}
           >
             <header>
-              {labels[modal]}
+              {modal === "chat" && game ? "Spectateurs" : labels[modal]}
               <Icon cls="flat" title="Fermer" icon={X} click={() => open("")} />
             </header>
             <div className="panelbody">{panel()}</div>

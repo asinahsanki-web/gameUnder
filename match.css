@@ -1,0 +1,973 @@
+.playing:has(.match) {
+  background: var(--page);
+  align-items: flex-start;
+  padding: 0;
+}
+.match {
+  width: min(1110px, 92%);
+  padding: clamp(17px, 3vh, 37px) 0 22px;
+  scroll-margin-top: 4px;
+}
+.matchhead,
+.roundtag,
+.steps,
+.steps span,
+.sectiontitle,
+.sectiontitle h2,
+.countdown,
+.myword,
+.cue > b,
+.toolbar,
+.discussion header small,
+.debate-end span,
+.verdictbox span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.matchhead,
+.sectiontitle,
+.toolbar {
+  justify-content: space-between;
+}
+.matchhead {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: clamp(14px, 2.4vh, 26px);
+  margin-bottom: clamp(15px, 2.8vh, 28px);
+}
+.roundtag {
+  font: 590 1.12rem Outfit;
+  letter-spacing: -0.03em;
+}
+.roundtag small,
+.sectiontitle small,
+.myword,
+.debate-end,
+.toolbar {
+  color: var(--muted);
+  font: 600 0.84rem Jakarta;
+  letter-spacing: -0.015em;
+}
+.roundtag small,
+.sectiontitle small {
+  padding: 5px 10px;
+  background: var(--subtle);
+  border-radius: 30px;
+}
+.steps {
+  color: var(--muted);
+  gap: 4px;
+  font-size: 0.84rem;
+}
+.steps span {
+  padding: 9px 12px;
+  border-radius: 30px;
+  gap: 6px;
+}
+.steps .done svg {
+  color: #0aaf78;
+}
+.steps .current {
+  color: var(--inverted);
+  background: var(--ink);
+  animation: rise 0.38s ease-out;
+}
+.countdown {
+  min-width: 92px;
+  justify-content: flex-end;
+  font: 700 1.21rem Outfit;
+  font-variant-numeric: tabular-nums;
+}
+.countdown svg {
+  width: 31px;
+  height: 31px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  color: var(--brand);
+}
+.countdown circle {
+  transition: stroke-dashoffset 0.28s linear;
+}
+.urgent svg {
+  color: inherit;
+}
+.urgent span {
+  animation: beat 0.45s;
+}
+.splits {
+  display: grid;
+  grid-template-columns: minmax(0, 1.91fr) minmax(320px, 1fr);
+  gap: clamp(22px, 3vw, 44px);
+}
+.cluezone {
+  min-width: 0;
+}
+.sectiontitle h2 {
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
+}
+.sectiontitle small {
+  font-size: 0.9rem;
+}
+.myword {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.myword b {
+  color: var(--brand);
+  font: 680 1.12rem Outfit;
+  overflow-wrap: anywhere;
+}
+.cue {
+  margin: 12px 0 19px;
+  animation: rise 0.32s;
+  min-height: 26px;
+  position: relative;
+  font-size: 0.96rem;
+}
+.cue > b {
+  font-weight: 650;
+  min-height: 26px;
+  overflow-wrap: anywhere;
+}
+.cue > b > svg {
+  color: var(--brand);
+  flex: none;
+}
+.cue form {
+  margin: 12px 0 0;
+  border-color: color-mix(in srgb, var(--brand) 50%, var(--line));
+  background: var(--panel);
+  box-shadow: 0 3px 15px #2438fc0e;
+}
+.cue form:focus-within {
+  border-color: var(--brand);
+}
+.cue form button:not(.chatemoji) {
+  white-space: nowrap;
+  background: #164ff8;
+  color: white;
+}
+.speaking,
+.discussion header i {
+  background: #14c58b;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  animation: ripple 1.65s ease-out infinite;
+}
+.eventname {
+  display: inline-block;
+  color: var(--brand);
+  font-size: 0.83rem;
+  font-weight: 750;
+  margin-bottom: 6px;
+}
+.cluecards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.cluecards.crowded {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dealt {
+  animation: deal 0.5s cubic-bezier(0.18, 0.84, 0.3, 1) backwards;
+  min-width: 0;
+}
+.cluecard {
+  background: var(--card);
+  color: white;
+  position: relative;
+  border-radius: 19px;
+  height: 100%;
+  min-height: clamp(166px, 23dvh, 224px);
+  padding: 20px 12px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  font: 650 1.18rem/1.15 Outfit;
+  letter-spacing: -0.02em;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    opacity 0.45s,
+    filter 0.6s;
+}
+.cluecard strong {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-align: center;
+}
+.seatindex,
+.lives,
+.vote-count,
+.tickseal {
+  position: absolute;
+  top: 12px;
+  font: 780 1rem Outfit;
+}
+.seatindex {
+  left: 14px;
+  transform: skew(-9deg);
+}
+.lives,
+.tickseal,
+.vote-count {
+  right: 12px;
+}
+.tickseal,
+.vote-count {
+  color: #142036;
+  background: white;
+  border-radius: 24px;
+  font: 770 0.78rem Jakarta;
+  padding: 6px 9px;
+  animation: stamp 0.55s backwards;
+  box-shadow: 0 4px 12px #15133126;
+}
+.tickseal {
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+}
+.matchphoto {
+  position: relative;
+  width: clamp(54px, min(5.6vw, 8.6vh), 82px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: white;
+  box-shadow: 0 5px 15px #080d4429;
+}
+.matchphoto em {
+  position: absolute;
+  top: 0;
+  left: 85%;
+  font-style: normal;
+  font-size: 30px;
+  animation: popout 3s both;
+}
+.speaker .matchphoto {
+  animation: signal 1.55s infinite;
+}
+.speaker,
+.picked {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.hint {
+  width: 100%;
+  text-align: center;
+  font: 650 0.9rem/1.32 Jakarta;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+.hint .pending {
+  opacity: 0.92;
+  font-size: 0.82rem;
+  font-weight: 540;
+}
+.cluebubble {
+  position: relative;
+  color: #161623;
+  background: white;
+  border-radius: 13px;
+  max-width: 100%;
+  min-width: 40%;
+  padding: 9px 12px;
+  animation: stamp 0.44s ease-out;
+  box-shadow: 0 3px 11px #14084015;
+}
+.cluebubble::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px);
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  background: white;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.cluebubble .drawing {
+  margin: 0;
+  border: 0;
+  max-width: 100%;
+}
+.bouncing {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.bouncing i {
+  background: currentColor;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  animation: bounce 1.2s ease-in-out infinite;
+}
+.bouncing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.bouncing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.removed {
+  filter: grayscale(1);
+  opacity: 0.63;
+}
+.knocked {
+  animation: shake 0.72s;
+}
+.pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+}
+.pick:hover:not(:disabled) {
+  background: transparent;
+}
+.pickable:hover,
+.pickable:focus-within {
+  transform: translateY(-5px) rotate(-1deg);
+  box-shadow: 0 10px 26px #15154529;
+}
+.pickable:after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  border: 2px solid white;
+}
+.pickable:hover:after {
+  background: white;
+  box-shadow: 0 0 0 5px #ffffff45;
+}
+.stage-2 .lives,
+.stage-3 .lives {
+  top: 36px;
+  left: 14px;
+  right: auto;
+  font-size: 0.72rem;
+}
+.verdictbox {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  animation: stamp 0.5s;
+}
+.verdictbox h3 {
+  font-size: 1.38rem;
+  color: var(--brand);
+  margin: 8px 0;
+}
+.verdictbox summary {
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+.verdictbox span {
+  display: inline-flex;
+  margin-right: 12px;
+}
+.anonymous {
+  margin: 14px 0;
+}
+.anonymous span {
+  display: inline-block;
+  margin: 7px 5px;
+  padding: 7px 12px;
+  background: var(--subtle);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.toolbar {
+  margin-top: 17px;
+  flex-wrap: wrap;
+}
+.toolbar small {
+  display: block;
+  margin-top: 5px;
+}
+.toolbar .bar {
+  border: 0;
+  gap: 7px;
+  padding: 0;
+  justify-content: flex-end;
+  color: var(--ink);
+}
+.toolbar .bar button {
+  background: var(--subtle);
+  font-size: 0.85rem;
+}
+.toolbar .bar button:hover {
+  background: var(--line);
+}
+.discussion {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+  min-height: 380px;
+  max-height: calc(100dvh - var(--head) - 134px);
+  overflow: hidden;
+  box-shadow: 0 5px 24px #12164005;
+}
+.discussion header {
+  font-size: 1.3rem;
+  padding: 20px;
+}
+.discussion header small {
+  margin-left: auto;
+  color: var(--muted);
+  font: 600 0.76rem Jakarta;
+  gap: 6px;
+  letter-spacing: 0;
+}
+.discussion header i {
+  width: 7px;
+  height: 7px;
+}
+.discussion.unlocked {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  animation: grow 0.55s;
+}
+.discussion.unlocked header svg {
+  color: var(--brand);
+}
+.closed-disc {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 1;
+  text-align: center;
+  padding: 20px;
+}
+.closed-disc b {
+  font: 670 1.24rem Outfit;
+  letter-spacing: -0.03em;
+}
+.closed-disc p {
+  margin: 9px 0;
+  color: var(--muted);
+  max-width: 250px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.chatart {
+  position: relative;
+  width: 112px;
+  height: 100px;
+  margin-bottom: 14px;
+}
+.chatart i {
+  position: absolute;
+  background: var(--card);
+  color: white;
+  width: 70px;
+  height: 55px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 7px 14px #1c28d32b;
+  transform: rotate(10deg);
+  right: 0;
+  top: 1px;
+  animation: drift 3.8s ease-in-out infinite;
+}
+.chatart i:after {
+  position: absolute;
+  content: "";
+  right: 12px;
+  bottom: -7px;
+  border: 9px solid transparent;
+  border-right-color: #153bf9;
+}
+.chatart i + i {
+  transform: rotate(-10deg);
+  top: 29px;
+  left: 0;
+  animation-delay: -1.5s;
+}
+.chatart i + i:after {
+  left: 12px;
+  right: auto;
+  border-right-color: transparent;
+  border-left-color: #003ebb;
+}
+.debate-end small {
+  font-size: 0.8rem;
+}
+.debate-end span {
+  font-size: 0.81rem;
+  justify-content: center;
+  background: var(--subtle);
+  padding: 12px;
+  border-radius: 12px;
+}
+.discussion .chatbody .msg {
+  margin: 15px 0 21px;
+}
+.discussion .chatbody .messages {
+  padding-bottom: 5px;
+}
+.discussion form input::placeholder {
+  font-size: 0.8rem;
+}
+.discussion .chatbody form {
+  margin-top: 7px;
+}
+.msg,
+.cue form,
+.panel {
+  animation: rise 0.33s ease-out backwards;
+}
+.deck .card {
+  animation: deal 0.48s ease-out backwards;
+}
+.scene {
+  position: relative;
+  animation: rise 0.38s;
+}
+.scene .role {
+  animation: unfold 0.68s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.scene .portrait {
+  animation: stamp 0.56s 0.17s backwards;
+}
+.scene .row {
+  animation: rise 0.45s backwards;
+}
+.bits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.bits i {
+  position: absolute;
+  width: 8px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--card);
+  animation: fall 2s linear both;
+}
+.fan {
+  height: 151px;
+  width: 110px;
+  position: relative;
+  margin: 18px auto 30px;
+}
+.fan > * {
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: 0 4px 22px #21126925;
+}
+.fan i {
+  transform: rotate(-20deg) translateX(-36px);
+  animation: spread 0.52s backwards;
+}
+.fan i + i {
+  transform: rotate(20deg) translateX(36px);
+}
+.fan b {
+  color: white;
+  font: 800 5.5rem Outfit;
+  display: grid;
+  place-items: center;
+  animation: flip 0.65s infinite;
+}
+.landed .fan b,
+.landed h2 {
+  animation: stamp 0.46s;
+}
+@keyframes spread {
+  from {
+    transform: rotate(0) translateX(0);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: perspective(800px) translateY(23px) rotateX(-17deg) rotate(-4deg)
+      scale(0.93);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes bounce {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(0.74) translateY(5px);
+  }
+  65% {
+    transform: scale(1.06);
+  }
+}
+@keyframes drift {
+  50% {
+    translate: 0 -7px;
+  }
+}
+@keyframes beat {
+  35% {
+    transform: scale(1.18);
+  }
+}
+@keyframes grow {
+  from {
+    box-shadow: 0 0 0 7px #1955ff20;
+    transform: scale(0.98);
+  }
+}
+@keyframes signal {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px #ffffff52;
+  }
+  55% {
+    box-shadow:
+      0 0 0 9px #ffffff23,
+      0 0 0 4px #ffffff65;
+  }
+}
+@keyframes ripple {
+  0% {
+    box-shadow: 0 0 0 0 #12cd8e77;
+  }
+  90%,
+  100% {
+    box-shadow: 0 0 0 7px #12cd8e00;
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-5px) rotate(-2deg);
+  }
+  40%,
+  80% {
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+@keyframes fall {
+  0% {
+    transform: translateY(-30px) rotate(0);
+  }
+  100% {
+    transform: translateY(100dvh) rotate(630deg);
+  }
+}
+@keyframes unfold {
+  0% {
+    transform: perspective(800px) rotateX(85deg);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1000px) {
+  .steps span {
+    padding: 8px;
+  }
+  .roundtag {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .roundtag small {
+    padding: 0;
+    background: none;
+  }
+  .cluecards {
+    gap: 12px;
+  }
+  .cluecard {
+    padding: 14px 8px;
+  }
+  .seatindex,
+  .lives {
+    font-size: 0.85rem;
+    top: 10px;
+    left: 10px;
+  }
+  .lives {
+    left: auto;
+  }
+  .cluecards.crowded {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .match {
+    width: min(94%, 630px);
+    padding-top: 14px;
+  }
+  .splits {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+  }
+  .matchhead {
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+  }
+  .roundtag {
+    font-size: 0.98rem;
+  }
+  .roundtag small {
+    font-size: 0.72rem;
+  }
+  .steps {
+    gap: 2px;
+  }
+  .steps > svg {
+    display: none;
+  }
+  .steps span:not(.current) b {
+    display: none;
+  }
+  .countdown {
+    min-width: 68px;
+    font-size: 1rem;
+    gap: 5px;
+  }
+  .countdown svg {
+    width: 24px;
+  }
+  .discussion {
+    position: static;
+    min-height: 0;
+    height: clamp(310px, 49dvh, 480px);
+    max-height: none;
+  }
+  .stage-1 .discussion {
+    order: -1;
+  }
+  .stage-0 .discussion {
+    height: auto;
+  }
+  .discussion header {
+    padding: 15px 17px;
+    font-size: 1.16rem;
+  }
+  .closed-disc {
+    padding: 14px;
+  }
+  .closed-disc .chatart,
+  .closed-disc b {
+    display: none;
+  }
+  .closed-disc p {
+    margin: 0;
+    max-width: 100%;
+    font-size: 0.82rem;
+  }
+  .discussion .chatbody {
+    padding: 0 14px 14px;
+  }
+  .toolbar {
+    margin-top: 12px;
+  }
+  .toolbar .bar {
+    gap: 3px;
+  }
+  .cluecard {
+    min-height: 144px;
+    font-size: 1.05rem;
+    gap: 7px;
+  }
+  .cluecards {
+    gap: 11px;
+  }
+  .hint {
+    font-size: 0.81rem;
+    min-height: 28px;
+  }
+  .cluebubble {
+    padding: 7px;
+  }
+  .cue {
+    margin: 9px 0 14px;
+    font-size: 0.88rem;
+  }
+  .myword {
+    font-size: 0.76rem;
+    max-width: 60%;
+  }
+  .myword b {
+    font-size: 1rem;
+  }
+  .seatindex,
+  .lives {
+    font-size: 0.76rem;
+    left: 7px;
+    top: 7px;
+  }
+  .lives {
+    left: auto;
+    right: 7px;
+  }
+  .matchphoto {
+    width: 51px;
+  }
+  .tickseal,
+  .vote-count {
+    top: 5px;
+    right: 5px;
+    font-size: 0.69rem;
+    padding: 4px 6px;
+  }
+  .cue form input::placeholder {
+    font-size: 0.8rem;
+  }
+  .speaker,
+  .picked {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 530px) {
+  .steps span {
+    display: none;
+  }
+  .steps .current {
+    display: flex;
+    padding: 7px 10px;
+    font-size: 0.79rem;
+  }
+  .cluecard {
+    min-height: 128px;
+    font-size: 0.96rem;
+    border-radius: 14px;
+    padding: 19px 5px 9px;
+  }
+  .matchphoto {
+    width: 45px;
+    border-width: 2px;
+  }
+  .hint,
+  .hint .pending {
+    font-size: 0.76rem;
+  }
+  .cluecards {
+    gap: 9px;
+  }
+  .cluebubble {
+    padding: 6px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .stage-2 .lives,
+  .stage-3 .lives {
+    left: 5px;
+    top: 26px;
+    font-size: 0.63rem;
+  }
+  .pickable:after {
+    width: 11px;
+    height: 11px;
+    right: 7px;
+    top: 7px;
+  }
+  .cue form button {
+    font-size: 0.79rem;
+    padding: 10px;
+  }
+  .sectiontitle h2 {
+    font-size: 1.35rem;
+    gap: 6px;
+  }
+  .sectiontitle small {
+    padding: 4px 7px;
+    font-size: 0.78rem;
+  }
+  .stage-1 .discussion {
+    height: clamp(282px, 43dvh, 420px);
+  }
+  .discussion .chatbody .msg {
+    font-size: 0.85rem;
+    margin: 10px 0 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bits {
+    display: none;
+  }
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.seatindex,
+.lives {
+  color: white;
+  text-shadow: 0 1px 5px #16225333;
+}
+.cluecard.c4 {
+  background: linear-gradient(transparent, #00406830), var(--card);
+}
+.hint {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cluebubble {
+  min-width: 0;
+}
+.cluebubble .sketch {
+  max-width: 100%;
+}
+.matchphoto em {
+  animation: floatReaction 3s ease-out both;
+}
+@keyframes floatReaction {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.2) rotate(-12deg);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-12px) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-23px) scale(0.9);
+  }
+}

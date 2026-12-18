@@ -43,7 +43,12 @@ test("Dessin continu sans grille", () => {
   tick(s, s.until);
   tick(s, s.until);
   const value = "~v" + "AAABACAD".repeat(80);
-  act(s, s.turn, { type: "say", value }, s.until - 1);
+  act(
+    s,
+    s.turn,
+    { type: "clue", value: { text: value, round: s.round, serial: s.serial } },
+    s.until - 1,
+  );
   assert.equal(s.logs[0].text, value);
 });
 

@@ -30,7 +30,17 @@ test("Aucun départ tant que le dernier inscrit est en attente", () => {
     assert.equal(v.mine, undefined);
     assert.equal(v.pair, undefined);
     assert.equal(v.roles, undefined);
-    assert.throws(() => act(s, id, { type: "say", value: "spoiler" }, 6));
+    assert.throws(() =>
+      act(
+        s,
+        id,
+        {
+          type: "clue",
+          value: { text: "spoiler", round: s.round, serial: s.serial },
+        },
+        6,
+      ),
+    );
   }
 });
 test("Un seul message de débat et vote non modifiable", () => {
@@ -42,17 +52,56 @@ test("Un seul message de débat et vote non modifiable", () => {
     act(
       s,
       players.find((i) => i !== s.turn),
-      { type: "say", value: "hey" },
+      {
+        type: "clue",
+        value: { text: "hey", round: s.round, serial: s.serial },
+      },
       t,
     ),
   );
-  assert.throws(() => act(s, s.turn, { type: "say", value: s.pair[0] }, t));
+  assert.throws(() =>
+    act(
+      s,
+      s.turn,
+      {
+        type: "clue",
+        value: { text: s.pair[0], round: s.round, serial: s.serial },
+      },
+      t,
+    ),
+  );
   for (let i = 0; i < 6; i++)
-    act(s, s.turn, { type: "say", value: "Mon indice" }, t);
+    act(
+      s,
+      s.turn,
+      {
+        type: "clue",
+        value: { text: "Mon indice", round: s.round, serial: s.serial },
+      },
+      t,
+    );
   assert.equal(s.phase, "débat");
   for (let id of players) {
-    act(s, id, { type: "say", value: "Mon avis" }, t);
-    assert.throws(() => act(s, id, { type: "say", value: "bis" }, t));
+    act(
+      s,
+      id,
+      {
+        type: "debate",
+        value: { text: "Mon avis", round: s.round, serial: s.serial },
+      },
+      t,
+    );
+    assert.throws(() =>
+      act(
+        s,
+        id,
+        {
+          type: "debate",
+          value: { text: "bis", round: s.round, serial: s.serial },
+        },
+        t,
+      ),
+    );
   }
   assert.equal(s.phase, "vote");
   for (let i = 0; i < 6; i++) {
@@ -96,7 +145,7 @@ test("Une personne hors partie peut voir le résultat et rejoindre la prochaine 
   s.roles.a.info = "privé";
   for (let i = 0; i < 200 && s.phase !== "fin"; i++) tick(s, s.until);
   assert.equal(s.phase, "fin");
-  act(s, "late", {type: "sync"}, s.until - 200);
+  act(s, "late", { type: "sync" }, s.until - 200);
   let v = view(s, "late", s.until - 100);
   assert.equal(v.roles.a.info, undefined);
   assert.equal(v.users.late.role, null);
@@ -104,4 +153,51 @@ test("Une personne hors partie peut voir le résultat et rejoindre la prochaine 
   tick(s, s.until);
   assert.ok(s.users.late.join);
   assert.equal(s.users.late.watch, false);
+});
+test("Deux canaux indépendants, même si un indice arrive en retard", () => {
+  const s = prepare();
+  tick(s, s.until);
+  tick(s, s.until);
+  const t = s.until - 1,
+    id = s.turn;
+  const data = { text: "Nuance", round: s.round, serial: s.serial };
+  const clue = { type: "clue", value: data },
+    debate = { type: "debate", value: data };
+  assert.throws(() => act(s, id, debate, t));
+  assert.throws(() =>
+    act(s, id, { type: "clue", value: { ...data, round: 0 } }, t),
+  );
+  assert.throws(() =>
+    act(s, id, { type: "clue", value: { ...data, serial: 0 } }, t),
+  );
+  while (s.phase === "indice") act(s, s.turn, clue, t);
+  assert.equal(view(s, id, t).discussion.length, 0);
+  assert.throws(() => act(s, id, clue, t));
+  assert.throws(() => act(s, id, { type: "say", value: "test" }, t));
+  assert.throws(() => act(s, "observer", debate, t));
+  act(s, id, { ...debate, value: { ...data, text: "Je doute." } }, t);
+  assert.throws(() => act(s, id, debate, t));
+  tick(s, s.until);
+  const v = view(s, id, s.until - 1);
+  assert.equal(v.phase, "vote");
+  assert.equal(v.clues.length, 6);
+  assert.ok(v.clues.every((e) => e.text === "Nuance"));
+  assert.deepEqual(
+    v.discussion.map((e) => e.text),
+    ["Je doute."],
+  );
+  assert.throws(() => act(s, players[1], debate, s.until - 1));
+});
+test("Les indices anonymes restent séparés des avis signés", () => {
+  const s = prepare();
+  tick(s, s.until);
+  tick(s, s.until);
+  s.event = "Anonyme";
+  const t = s.until - 1;
+  const value = { round: s.round, serial: s.serial, text: "Une idée" };
+  while (s.phase === "indice") act(s, s.turn, { type: "clue", value }, t);
+  act(s, "a", { type: "debate", value }, t);
+  const v = view(s, "observer", t);
+  assert.ok(v.clues.every((e) => e.id === null));
+  assert.equal(v.discussion[0].id, "a");
 });

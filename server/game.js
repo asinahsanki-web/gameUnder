@@ -232,6 +232,7 @@ export function player(name, i = 0, now = Date.now()) {
 }
 const set = (s, phase, t, sec) => {
   s.phase = phase;
+  s.duration = sec;
   s.until = t + sec * 1000;
 };
 function start(s, t) {
@@ -572,7 +573,10 @@ export function act(s, id, { type, value: v }, t) {
   p.seen = t;
   const expired = s.phase !== "hall" && t >= s.until;
   tick(s, t);
-  if (expired && ["say", "vote", "last", "power", "secret"].includes(type))
+  if (
+    expired &&
+    ["clue", "debate", "vote", "last", "power", "secret"].includes(type)
+  )
     return;
   let a = s.roles[id],
     l = live(s),
@@ -728,7 +732,16 @@ export function act(s, id, { type, value: v }, t) {
     if (Object.keys(s.votes).length === l.length) tally(s, t);
     return;
   }
-  need(type === "say" && ["indice", "débat"].includes(phase));
+  need(
+    (type === "clue" && phase === "indice") ||
+      (type === "debate" && phase === "débat"),
+    "Ce canal est fermé.",
+  );
+  need(
+    v?.round === round && v.serial === s.serial,
+    "Cette manche est terminée.",
+  );
+  v = v.text;
   let text = clean(
     v,
     phase === "indice" && s.mode === "Picasso"
@@ -836,6 +849,7 @@ export function view(s, id, t) {
     order: s.order,
     round: s.round,
     until: s.until,
+    duration: s.duration,
     serial: s.serial,
     mode: s.mode,
     turn: s.turn,
@@ -854,14 +868,16 @@ export function view(s, id, t) {
     prediction: s.predict?.[id],
     winner: s.winner,
     tourney: s.tourney,
-    logs: s.logs.map((e) =>
-      s.event === "Anonyme" &&
-      e.round === s.round &&
-      e.phase === "indice" &&
-      !end
-        ? { ...e, id: null }
-        : e,
+    discussion: s.logs.filter(
+      (e) => e.phase === "débat" && e.round === s.round,
     ),
+    clues: s.logs
+      .filter((e) => e.phase === "indice")
+      .map((e) =>
+        s.event === "Anonyme" && e.round === s.round && !end
+          ? { ...e, id: null }
+          : e,
+      ),
     serverTime: t,
     ...(end
       ? {

@@ -142,9 +142,7 @@ nav,
 .photoactions,
 .zoom,
 .samples,
-.gametop,
-.seats,
-.votes {
+.gametop {
   display: flex;
   align-items: center;
 }
@@ -753,7 +751,6 @@ form .chatemoji {
 .playerline,
 select,
 .tcenter button,
-.votes button,
 .bar button {
   padding: 10px 13px;
   margin: 4px 1px;
@@ -814,8 +811,7 @@ summary {
   margin-left: auto;
 }
 .row .photo,
-.playerline .photo,
-.votes .photo {
+.playerline .photo {
   width: 36px;
   height: 36px;
 }
@@ -1020,76 +1016,8 @@ summary {
   width: 100%;
   font: 540 0.92rem Jakarta;
 }
-.seats {
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin: 22px 0;
-}
-.seats > div {
-  background: var(--card);
-  position: relative;
-  text-align: center;
-  flex: 1;
-  min-width: 70px;
-  max-width: 126px;
-  padding: 15px 5px 12px;
-  border-radius: 15px;
-}
-.seats .photo {
-  width: 60%;
-  height: auto;
-  margin: auto;
-}
-.seats small {
-  display: block;
-  color: white;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-top: 8px;
-  font-weight: 720;
-}
-.seats .turn {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.seats .dead {
-  opacity: 0.5;
-  filter: grayscale(1);
-}
-.seats em {
-  position: absolute;
-  right: 0;
-  top: -13px;
-  font-size: 24px;
-}
-.gone .photo {
-  animation: popout 1s ease forwards;
-}
-@keyframes popout {
-  to {
-    transform: translateY(5px) rotate(-25deg) scale(0.85);
-    opacity: 0.55;
-  }
-}
 .reveal {
   padding: 26px 6px;
-}
-.wheel {
-  background:
-    radial-gradient(circle at top right, #04e4ff, transparent 62%),
-    linear-gradient(155deg, #1943fa, #c500e8 49%, #ff117b);
-  color: #fff;
-  border-radius: 16px;
-  margin: 0 auto 28px;
-  font: 850 6rem Outfit;
-  display: grid;
-  place-content: center;
-  width: 120px;
-  height: 160px;
-  animation: flip 0.65s ease-in-out infinite;
 }
 @keyframes flip {
   0% {
@@ -1099,7 +1027,6 @@ summary {
     transform: rotateY(360deg) rotate(5deg);
   }
 }
-.votes,
 .bar {
   justify-content: center;
   gap: 8px;
@@ -1120,25 +1047,6 @@ summary {
 .bar svg {
   width: 19px;
   height: 19px;
-}
-.gamebody > .messages {
-  border-radius: 14px;
-  background: var(--subtle);
-  padding: 1px 16px;
-}
-.gamebody .msg {
-  margin: 10px 0;
-}
-.gamebody .msg .copy {
-  display: flex;
-  gap: 10px;
-}
-.gamebody .author {
-  margin: 0;
-  color: var(--brand);
-}
-.gamebody .messages:empty {
-  display: none;
 }
 .drawing {
   display: block;
@@ -1383,16 +1291,6 @@ summary {
   .role b {
     font-size: 1.25rem;
   }
-  .seats {
-    gap: 6px;
-  }
-  .seats > div {
-    min-width: 26%;
-    padding: 7px;
-  }
-  .seats .photo {
-    max-width: 46px;
-  }
   .bar {
     padding: 6px;
     gap: 4px;
@@ -1403,14 +1301,6 @@ summary {
   }
   .play .bar .ico {
     width: 33px;
-  }
-  .votes button {
-    padding: 5px;
-    font-size: 0.88rem;
-  }
-  .votes .photo {
-    width: 27px;
-    height: 27px;
   }
 }
 @media (max-width: 560px) {

@@ -15,7 +15,6 @@ const s: any = room(),
 let publish,
   fail,
   autoAt = 0,
-
   nextGame = 0;
 const bots = ["Yuki", "Mango", "Nino", "Mochi", "Luna"];
 s.users[me] = {
@@ -96,9 +95,11 @@ function step() {
       s.users[i].join = 1;
     }
   }
-  const prev = s.phase;
+  const prev = s.phase,
+    oldTurn = s.turn;
   tick(s, now);
-  if (prev !== s.phase) {
+  if (prev !== s.phase || oldTurn !== s.turn) {
+    autoAt = now + 1350;
     if (s.phase === "hall") {
       p.join = Date.now();
       p.watch = false;
@@ -139,32 +140,102 @@ function step() {
     i = s.turn;
     let a = s.roles[i],
       hints = (s.pair[2 + a.side] || "Un souvenir").split("|");
-    let text = hints[(s.order.indexOf(i) + s.round) % hints.length];
+    const chooseHint = (pool: string[]) => {
+      const first = (s.order.indexOf(i) + s.round) % pool.length;
+      const options = pool.slice(first).concat(pool.slice(0, first));
+      const own = options.filter(
+        (text) =>
+          !s.logs.some(
+            (e) => e.phase === "indice" && e.id === i && e.text === text,
+          ),
+      );
+      return (
+        own.find(
+          (text) =>
+            !s.logs.some(
+              (e) =>
+                e.phase === "indice" && e.round === s.round && e.text === text,
+            ),
+        ) ||
+        own[0] ||
+        options[0]
+      );
+    };
     if (a.role === "Fantôme" || s.mode === "Double mot")
-      text = random([
+      hints = [
         "Un souvenir",
         "Ça me plaît",
         "Dans mon enfance",
         "Un dimanche",
-      ]);
-    if (s.event === "Un seul mot") text = "Vacances";
-    if (s.event === "Sans la lettre E") text = "Un truc sympa";
-    if (s.event === "Trois mots maximum") text = "Dans mon quartier";
-    if (s.event === "Question obligatoire") text += " ?";
+        "C’est familier",
+        "En famille",
+        "En vacances",
+      ];
+    if (s.event === "Un seul mot")
+      hints = hints.map((h) => h.split(" ").at(-1));
+    if (s.event === "Sans la lettre E")
+      hints = hints.filter((h) => !/[eêëèé]/i.test(h));
+    if (s.event === "Trois mots maximum")
+      hints = hints.map((h) => h.split(" ").slice(0, 3).join(" "));
+    if (!hints.length)
+      hints = ["Un truc sympa", "Un jour", "Dans un film", "Un ami"];
+    if (s.event === "Question obligatoire") hints = hints.map((h) => h + " ?");
     if (s.mode === "Silence" || s.event === "Emoji seulement")
-      text = random(["😎", "💙", "🌞", "😍", "🍃", "💡"]);
-    if (s.mode === "Picasso")
+      hints = ["😎", "💙", "🌞", "😍", "🍃", "💡", "✨", "🔥"];
+    let text = chooseHint(hints);
+    if (s.mode === "Picasso") {
+      // Different continuous strokes for the demo players.
+      const shapes = [
+        [
+          [6, 46],
+          [31, 7],
+          [56, 46],
+          [6, 46],
+        ],
+        [
+          [9, 30],
+          [19, 15],
+          [44, 15],
+          [54, 30],
+          [32, 54],
+          [9, 30],
+        ],
+        [
+          [10, 49],
+          [10, 22],
+          [32, 6],
+          [54, 22],
+          [54, 49],
+          [10, 49],
+        ],
+        [
+          [7, 35],
+          [20, 20],
+          [30, 35],
+          [42, 20],
+          [55, 35],
+        ],
+        [
+          [9, 18],
+          [19, 10],
+          [32, 21],
+          [45, 10],
+          [55, 18],
+          [55, 29],
+          [32, 53],
+          [9, 29],
+          [9, 18],
+        ],
+      ];
+      const chars =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
       text =
-        "~" +
-        Array.from(
-          { length: 225 },
-          (_, j) =>
-            +(
-              Math.abs(Math.hypot((j % 15) - 7, Math.floor(j / 15) - 7) - 5) <
-              0.6
-            ),
-        ).join("");
-    action = task("say", text);
+        "~v" +
+        shapes[(bots.indexOf(i) + s.round - 1) % shapes.length]
+          .map(([x, y]) => chars[x] + chars[y])
+          .join("");
+    }
+    action = task("clue", { text, round: s.round, serial: s.serial });
   } else if (s.phase === "débat") {
     i = living.find(
       (i) =>
@@ -176,17 +247,33 @@ function step() {
     if (i) {
       let other = random(living.filter((j) => j !== i)),
         name = s.users[other].name;
-      action = task(
-        "say",
-        random([
-          "Je garde un œil sur " + name + " 👀",
-          name + " a un indice plutôt vague…",
-          "Je pense que " + name + " est un Écho.",
-          "Moi ? Je suis innocent !",
-          "Je vais suivre mon intuition.",
-          "Il y a deux mots très proches.",
-        ]),
+      const previous = s.logs.filter(
+        (e) => e.round === s.round && e.phase === "débat",
       );
+      const comments = [
+        "Je garde un œil sur " + name + " 👀",
+        name + " a un indice plutôt vague…",
+        "Je pense que " + name + " est un Écho.",
+        "Moi ? Je suis innocent !",
+        "Il y a deux mots très proches.",
+        "Je vais suivre mon intuition.",
+      ];
+      const clue = s.logs.find(
+        (e) =>
+          e.round === s.round && e.phase === "indice" && e.id === other && e.at,
+      );
+      const text =
+        previous.length === 0 &&
+        clue &&
+        s.mode !== "Picasso" &&
+        s.event !== "Anonyme"
+          ? "« " +
+            clue.text.slice(0, 48) +
+            " »… tu veux dire quoi par là, " +
+            name +
+            " ?"
+          : comments[(previous.length + s.round) % comments.length];
+      action = task("debate", { text, round: s.round, serial: s.serial });
     }
   } else if (s.phase === "vote") {
     i = living.find((i) => i !== me && !s.votes[i]);
@@ -204,12 +291,17 @@ function step() {
     try {
       act(s, i, action, now);
     } catch {
-      if (s.phase === "indice") tick(s, s.until);
+      if (s.phase === "indice") {
+        // Let the real clock handle an invalid automated submission.
+        autoAt = Math.min(now + 1400, s.until);
+        return;
+      }
     }
     publish(snapshot());
     save();
   }
-  autoAt = now + (s.phase === "indice" ? 1350 : 850);
+  autoAt =
+    now + (s.phase === "indice" ? 1750 : s.phase === "débat" ? 1900 : 900);
 }
 const pictures = new Map<string, string>();
 let busy = Promise.resolve(),

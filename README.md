@@ -25,3 +25,8 @@ Les deux tables de server/setup.sql et la fonction server/index.ts avec server/g
 ## Limites de cette version
 
 Le serveur garde la salle et les profils dans une ligne versionnée. Une interaction ou une synchronisation déclenche le passage des échéances. Les minuteurs reprennent à la reconnexion. Tester la charge avant d’élargir la communauté et prévoir une limitation de débit en amont. Les robots utilisent des indices préparés et des votes simulés. La banque de mots, les variantes de rôles et les récompenses sont une première série. La personnalisation avancée, les saisons et la modération détaillée restent à développer.
+## Déroulement d’une manche
+
+Chacun pose un indice sur sa carte à son tour. Le panneau Discussion s’ouvre ensuite pour un seul message par joueur encore en lice, puis reste en lecture seule pendant le vote et le verdict. Le vote se fait sur une carte et demande une confirmation. Les spectateurs disposent de leur propre chat. Sur mobile, le panneau de discussion passe au-dessus des cartes pendant le débat.
+
+Le serveur distingue les actions `clue` et `debate` et contrôle les numéros de partie et de manche. Déployer la fonction et le client de la même version ensemble. Les animations suivent la préférence de réduction des mouvements du navigateur.
