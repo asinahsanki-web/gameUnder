@@ -978,3 +978,18 @@ textarea {
     font-size: 31px;
   }
 }
+.gone svg {
+  animation: disappear 1.4s ease-in forwards;
+}
+@keyframes disappear {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: translateY(-10px) rotate(-10deg);
+  }
+  100% {
+    transform: translateY(8px) rotate(360deg) scale(0.3);
+    opacity: 0.4;
+  }
+}

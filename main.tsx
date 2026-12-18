@@ -911,7 +911,9 @@ function App() {
             {phase === "roulette" ? "Ekko" : s.mode}{" "}
             {s.round > 0 ? "· " + s.round : ""}
           </span>
-          <strong>{phases[phase]}</strong>
+          <strong>
+            {!mine && phase === "secret" ? "Règles" : phases[phase]}
+          </strong>
           <span className={secs <= 5 ? "urgent" : ""}>
             <Timer size={18} />
             {secs} s
@@ -1011,6 +1013,9 @@ function App() {
                         key={i}
                         className={
                           (s.users[i].dead ? "dead " : "") +
+                          (phase === "verdict" && s.out.includes(i)
+                            ? "gone "
+                            : "") +
                           (s.turn === i ? "turn" : "")
                         }
                       >
@@ -1218,8 +1223,14 @@ function App() {
             <h1>Hall d’attente</h1>
             <button onClick={() => open("list")}>
               <Users size={19} /> {ids.length} en ligne <span />{" "}
-              <Check strokeWidth={4} size={18} /> {ready.length}/{joins.length}{" "}
-              prêts
+              {phase === "hall" ? (
+                <>
+                  <Check strokeWidth={4} size={18} /> {ready.length}/
+                  {joins.length} prêts
+                </>
+              ) : (
+                <>{s.order.length} en partie</>
+              )}
             </button>
             {s.announcement && <p>{s.announcement}</p>}
           </div>

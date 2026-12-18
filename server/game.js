@@ -499,6 +499,7 @@ function reset(s) {
     s.users[i].join = false;
     s.users[i].ready = false;
   }
+  for (const i of ids(s)) if (s.users[i].join) s.users[i].watch = false;
   s.phase = "hall";
   s.order = [];
   s.roles = {};
@@ -568,7 +569,10 @@ export function act(s, id, { type, value: v }, t) {
   let p = s.users[id];
   need(p);
   p.seen = t;
+  const expired = s.phase !== "hall" && t >= s.until;
   tick(s, t);
+  if (expired && ["say", "vote", "last", "power", "secret"].includes(type))
+    return;
   let a = s.roles[id],
     l = live(s),
     playing = a && !a.dead,
@@ -792,7 +796,7 @@ export function view(s, id, t) {
             life: s.roles[i]?.life,
             role:
               end || (s.roles[i]?.dead && s.mode !== "Mystère")
-                ? s.roles[i].role
+                ? (s.roles[i]?.role ?? null)
                 : null,
           },
         ];
@@ -839,6 +843,20 @@ export function view(s, id, t) {
         : e,
     ),
     serverTime: t,
-    ...(end ? { roles: s.roles, pair: s.pair.slice(0, 2) } : {}),
+    ...(end
+      ? {
+          roles: Object.fromEntries(
+            s.order.map((i) => {
+              let { role, team, mark, won, gain, crystals, mission, used } =
+                s.roles[i];
+              return [
+                i,
+                { role, team, mark, won, gain, crystals, mission, used },
+              ];
+            }),
+          ),
+          pair: s.pair.slice(0, 2),
+        }
+      : {}),
   };
 }

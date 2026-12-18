@@ -263,8 +263,11 @@ export function draw(canvas: HTMLCanvasElement, night: boolean) {
     bush(x, h - r(5), 7);
   }
   if (night) {
-    ctx.fillStyle = "#10195c82";
-    ctx.fillRect(0, horizon, w, h);
+    const tint = ctx.createLinearGradient(0, horizon - 38, 0, horizon + 10);
+    tint.addColorStop(0, "#14105400");
+    tint.addColorStop(1, "#10195c82");
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 46; i++) {
       let x = r(w),
         y = horizon + r(h - horizon);

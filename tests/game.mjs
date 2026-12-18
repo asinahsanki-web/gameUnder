@@ -90,3 +90,18 @@ for (let mode in modes)
       assert.equal(s.phase, "hall");
     }
   });
+test("Une personne hors partie peut voir le résultat et rejoindre la prochaine file sans révéler les lettres privées", () => {
+  const s = prepare("Classique");
+  act(s, "late", { type: "status", value: "queue" }, 102);
+  s.roles.a.info = "privé";
+  for (let i = 0; i < 200 && s.phase !== "fin"; i++) tick(s, s.until);
+  assert.equal(s.phase, "fin");
+  act(s, "late", {type: "sync"}, s.until - 200);
+  let v = view(s, "late", s.until - 100);
+  assert.equal(v.roles.a.info, undefined);
+  assert.equal(v.users.late.role, null);
+  assert.equal(v.mine, undefined);
+  tick(s, s.until);
+  assert.ok(s.users.late.join);
+  assert.equal(s.users.late.watch, false);
+});
