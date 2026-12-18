@@ -1,0 +1,1857 @@
+/* Light and night playfields */
+main.world {
+  --ink: #16234c;
+  --muted: #616b87;
+  --brand: #254eef;
+  --subtle: #f2f5fe;
+  --line: #e3e9f8;
+  --mist: #ffffffaa;
+  --edge: #e2eef9;
+  --shade: #15597d32;
+  --head: clamp(104px, 14dvh, 139px);
+  --sun: #dbfff0;
+  --tide: #63e8db;
+  --horizon: #23bcce;
+  --deep: #20a9c2;
+  --hard: 0 4px 0 var(--edge), 0 10px 17px -6px var(--shade);
+  --foil: linear-gradient(170deg, #fff, #f3f7ff);
+  position: relative;
+  isolation: isolate;
+  background: var(--tide);
+  font-family: Jakarta, Arial, sans-serif;
+}
+main.world.night {
+  --ink: #f6f7ff;
+  --muted: #b6c2ea;
+  --panel: #20244d;
+  --subtle: #2c315d;
+  --line: #393f70;
+  --brand: #a1dfff;
+  --mist: #20244da6;
+  --edge: #131739;
+  --shade: #08082680;
+  --inverted: #192244;
+  --sun: #544cbe;
+  --tide: #2d2d88;
+  --horizon: #151444;
+  --deep: #0b0f3a;
+  --foil: linear-gradient(165deg, #464b86, #252855);
+}
+.sky,
+.sky > * {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.sky {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 66% 79% at 48% 43%, var(--sun), transparent 94%),
+    linear-gradient(162deg, var(--tide), var(--horizon));
+  color: var(--deep);
+}
+.sky:after,
+.sky:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#fff6 1.5px, transparent 1.9px) 0 0/15px 15px;
+  mask-image:
+    radial-gradient(ellipse 18% 48% at 0 0, black, transparent),
+    radial-gradient(ellipse 19% 33% at 100% 100%, black, transparent);
+  opacity: 0.72;
+}
+.sky:after {
+  transform: scale(-1);
+  opacity: 0.44;
+}
+.sunburst {
+  inset: -30%;
+  background: repeating-conic-gradient(
+    from -5deg at 49% 49%,
+    #fff1 0deg 10deg,
+    transparent 10deg 22.5deg
+  );
+  mask-image: radial-gradient(ellipse, #000b, transparent 77%);
+  animation: slowpulse 9s ease-in-out infinite alternate;
+}
+.bigorbit {
+  width: 117vw;
+  aspect-ratio: 1;
+  bottom: 7%;
+  left: -9%;
+  border-radius: 50%;
+  border: 2px solid #fff2;
+  box-shadow:
+    0 0 0 32px #ffffff0d,
+    0 0 0 85px #ffffff10;
+}
+.landscape {
+  width: 100%;
+  height: 47%;
+  bottom: -1px;
+  left: 0;
+}
+.sky i {
+  background: white;
+  clip-path: polygon(
+    50% 0%,
+    63% 37%,
+    100% 50%,
+    63% 63%,
+    50% 100%,
+    37% 63%,
+    0% 50%,
+    37% 37%
+  );
+  opacity: 0.75;
+  animation: shimmer 4s ease-in-out infinite alternate;
+}
+.sky i:nth-of-type(3n) {
+  border-radius: 50%;
+  background: transparent;
+  border: 3px solid #fff9;
+  clip-path: none;
+}
+.sky i:nth-of-type(4n) {
+  clip-path: none;
+  border: 3px solid #fff9;
+  background: transparent;
+  border-radius: 22%;
+  rotate: 35deg;
+}
+.night .sky:before,
+.night .sky:after {
+  opacity: 0.35;
+}
+.night .sunburst {
+  opacity: 0.33;
+}
+.night .bigorbit {
+  opacity: 0.46;
+}
+@keyframes slowpulse {
+  to {
+    transform: scale(1.08) rotate(3deg);
+  }
+}
+@keyframes shimmer {
+  0% {
+    transform: translateY(4px) rotate(-8deg) scale(0.84);
+    opacity: 0.24;
+  }
+  100% {
+    transform: translateY(-7px) rotate(7deg);
+    opacity: 0.83;
+  }
+}
+/* Heads-up controls */
+.hud,
+.identity,
+.hudtools,
+.wallet,
+.wallet span,
+.sessionmode,
+.shortcuts,
+.shortcut,
+.shortcut > span,
+.scoreline,
+.treasure,
+.treasure span,
+.quest,
+.prize,
+.podium,
+.place,
+.gains,
+.gains span {
+  display: flex;
+  align-items: center;
+}
+.hud {
+  width: min(94%, 1480px);
+  margin: auto;
+  position: relative;
+  height: var(--head);
+  justify-content: space-between;
+  font-family: Outfit, sans-serif;
+}
+.identity {
+  gap: 11px;
+  text-align: left;
+  padding: 4px;
+  min-width: 0;
+}
+.identity:hover:not(:disabled),
+.sessionmode:hover:not(:disabled),
+.wallet:hover:not(:disabled),
+.shortcut:hover:not(:disabled) {
+  background: transparent;
+  transform: translateY(-2px);
+}
+.avatarframe {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  padding: 4px;
+  position: relative;
+  background: linear-gradient(#fff, #f3fcff);
+  box-shadow:
+    0 3px 0 #0002,
+    0 7px 17px #1138732e;
+}
+.avatarframe b {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  color: white;
+  background: linear-gradient(#556aff, #3343d6);
+  font: 850 0.91rem Outfit;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 3px;
+  display: grid;
+  place-content: center;
+  border: 2.5px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px #13185a40;
+}
+.idname {
+  display: grid;
+  gap: 5px;
+  width: clamp(97px, 10vw, 146px);
+}
+.idname > b {
+  font-size: 1.22rem;
+  letter-spacing: -0.02em;
+  font-weight: 810;
+  line-height: 1.16;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.levelbar,
+.xpstrip {
+  height: 17px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  background: #1f355da6;
+  box-shadow:
+    0 1px 0 #ffffff86,
+    inset 0 2px 3px #14255659;
+}
+.levelbar i,
+.xpstrip i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#fff583, #ffc72f 54%, #ff9d19 55%);
+  transition: width 0.8s;
+}
+.levelbar small {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: white;
+  font: 730 0.68rem/17px Outfit;
+  text-shadow:
+    0 1px 2px #1b285b,
+    0 0 3px #142656;
+  letter-spacing: 0.01em;
+}
+.gamesign {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.gamesign .logo,
+.world .login .logo {
+  font: 930 clamp(3.2rem, 6dvh, 4.2rem) / 0.98 Outfit;
+  letter-spacing: -0.085em;
+  color: #192554;
+  gap: 16px;
+  transform: rotate(-4deg) skew(-6deg);
+  -webkit-text-stroke: 8px white;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 4px 0 #24449449) drop-shadow(0 5px 8px #11699722);
+}
+.gamesign .logomark,
+.world .login .logomark {
+  transform: scale(1.28) rotate(-2deg);
+  margin: 0 4px 0 0;
+}
+.gamesign .logomark i,
+.world .login .logomark i {
+  box-shadow:
+    0 0 0 2.2px #fff,
+    0 3px 5px #2b246a38;
+}
+.gamesign .logomark i:last-child {
+  animation: wigglemark 7s ease-in-out infinite;
+  transform-origin: 20% 100%;
+}
+@keyframes wigglemark {
+  0%,
+  82%,
+  100% {
+    rotate: 0deg;
+  }
+  89% {
+    rotate: 8deg;
+  }
+  94% {
+    rotate: -3deg;
+  }
+}
+.sessionmode {
+  gap: 5px;
+  font: 700 0.76rem Outfit;
+  letter-spacing: 0.01em;
+  padding: 3px 10px;
+  line-height: 1.1;
+  color: var(--ink);
+  opacity: 0.89;
+  border-radius: 17px;
+}
+.sessionmode svg {
+  height: 16px;
+  width: 16px;
+}
+.hudtools {
+  gap: 10px;
+}
+.hudkey,
+.shortcut > span,
+.world .controls button:not(.gold),
+.world .toolbar button,
+.world .introactions .goback {
+  background: var(--foil);
+  color: var(--ink);
+  border: 1px solid #ffffff78;
+  box-shadow: var(--hard);
+}
+.hudkey {
+  width: 41px;
+  height: 41px;
+  padding: 0;
+  border-radius: 15px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.hudkey svg {
+  width: 21px;
+  height: 21px;
+}
+.hudkey:hover:not(:disabled),
+.world .controls button:hover:not(:disabled),
+.world .toolbar button:hover:not(:disabled) {
+  transform: translateY(-3px);
+}
+.hudkey:active:not(:disabled),
+.world .controls button:active:not(:disabled),
+.world .toolbar button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.wallet {
+  gap: 19px;
+  margin-right: 6px;
+  padding: 4px;
+}
+.wallet span {
+  background: var(--mist);
+  border-radius: 24px;
+  font: 800 1rem Outfit;
+  line-height: 30px;
+  min-width: 68px;
+  padding: 0 14px 0 32px;
+  position: relative;
+  justify-content: center;
+  box-shadow: inset 0 2px 3px #18516e17;
+  letter-spacing: 0.01em;
+}
+.token {
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  flex: none;
+  filter: drop-shadow(0 2px 1px #1a164130);
+  overflow: visible;
+}
+.wallet .token {
+  width: 36px;
+  height: 36px;
+  position: absolute;
+  left: -8px;
+  top: -3px;
+}
+.wallet .token-gem {
+  width: 38px;
+  height: 38px;
+  top: -2px;
+}
+.wallet:hover .token {
+  animation: beat 0.42s;
+}
+/* Hall */
+.world .hall {
+  width: min(94%, 1240px);
+  grid-template-columns: 98px minmax(0, 1.9fr) minmax(312px, 1fr);
+  gap: clamp(22px, 2.65vw, 40px);
+  padding: 16px 0 clamp(34px, 6.8vh, 85px);
+  min-height: calc(100dvh - var(--head));
+  align-content: center;
+}
+.world .board {
+  min-width: 0;
+}
+.shortcuts {
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 3.5dvh, 41px);
+  padding-right: 2px;
+  align-self: center;
+}
+.shortcut {
+  flex-direction: column;
+  gap: 10px;
+  font: 750 0.94rem Outfit;
+  letter-spacing: -0.015em;
+  padding: 0;
+  border-radius: 17px;
+  color: var(--ink);
+}
+.shortcut > span {
+  width: 64px;
+  height: 62px;
+  position: relative;
+  justify-content: center;
+  border-radius: 22px;
+  transition: transform 0.22s;
+}
+.shortcut > span b {
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  font: 800 0.67rem Outfit;
+  background: #008262;
+  color: white;
+  border: 1px solid white;
+  border-radius: 20px;
+  min-width: 16px;
+  padding: 1px 5px;
+}
+.shortcut .token {
+  width: 52px;
+  height: 52px;
+  transition: transform 0.28s cubic-bezier(0.2, 0.75, 0.3, 1.6);
+}
+.shortcut:hover .token {
+  transform: scale(1.13) rotate(-9deg);
+}
+.shortcut:active span {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.sc-chat,
+.sc-list > span b {
+  display: none;
+}
+.minplayers {
+  text-align: center;
+  font: 600 0.94rem Outfit;
+  margin: 23px auto 0;
+  line-height: 1.35;
+}
+.emptyseat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 2px dashed var(--mist);
+  border-radius: 21px;
+  background: #ffffff1c;
+  gap: 12px;
+  color: var(--ink);
+  font: 700 1rem Outfit;
+}
+.emptyseat span {
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  background: var(--mist);
+  border-radius: 50%;
+  font: 850 1.9rem Outfit;
+}
+.hallhead {
+  gap: 10px;
+}
+.world .hallhead h1 {
+  font: 850 clamp(2rem, 3.16vw, 2.85rem) / 1.07 Outfit;
+  letter-spacing: -0.048em;
+  text-shadow: 0 2px 0 #ffffff95;
+}
+.night .hallhead h1 {
+  text-shadow: 0 3px 0 #1e195f;
+}
+.world .readycount {
+  padding: 9px 13px;
+  gap: 11px;
+  border-radius: 24px;
+  background: var(--mist);
+  color: var(--ink);
+  font: 650 0.99rem Outfit;
+}
+.readycount b {
+  font-weight: 800;
+}
+.world .meter i {
+  width: 10px;
+  height: 14px;
+  transform: skew(-12deg);
+  border-radius: 3px;
+  background: #afc4d8;
+}
+.world .meter i.on {
+  background: linear-gradient(#40e7a3, #0db98c);
+  box-shadow: inset 0 -2px 0 #0c9880;
+}
+.world .meter:has(i:nth-child(9)) i {
+  width: 5px;
+}
+.world .deck {
+  gap: clamp(14px, 1.45vw, 21px);
+}
+.world .card {
+  height: clamp(173px, min(26.5dvh, 18.4vw), 238px);
+  border-radius: 23px;
+  box-shadow:
+    inset 0 0 0 2px #ffffff5e,
+    inset 0 4px #ffffff23,
+    0 0 0 3px white,
+    0 5px 0 2px #dfecfc,
+    0 9px 14px #24518a32,
+    0 17px 22px -13px #1f277f4f;
+}
+.world .card:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 95% 69% at 17% -17%, #fff2 73%, transparent 74%),
+    radial-gradient(
+      ellipse 88% 71% at 108% 125%,
+      #23006814 78%,
+      transparent 79%
+    );
+}
+.world .card:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    #ffffff30 48%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+}
+.world .card:hover:after {
+  animation: sweep 0.75s both;
+}
+.world .card:hover:not(:disabled) {
+  transform: translateY(-5px) rotate(-1.2deg);
+}
+.world .card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.world .cardface {
+  width: min(44%, 10.5dvh);
+  margin-top: 5%;
+  box-shadow:
+    0 5px 0 #2317692b,
+    0 7px 15px #1d1a7d33;
+}
+.world .card strong {
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  margin-top: 12px;
+  text-shadow: 0 2px 0 #17156030;
+}
+.world .tag {
+  border-radius: 20px;
+  padding: 3px 10px;
+  font: 680 0.9rem Outfit;
+  min-height: 21px;
+  margin-top: 7px;
+}
+.world .tag:not(:empty) {
+  background: #10105632;
+}
+.world .tag svg {
+  height: 14px;
+  width: 14px;
+}
+.world .tag svg.lucide-check {
+  color: #bbffe7;
+}
+.world .card .num {
+  font-size: clamp(0.95rem, 9cqw, 1.29rem);
+}
+.world .controls {
+  margin-top: 28px;
+  gap: 20px;
+}
+.world .controls button {
+  height: clamp(54px, 7dvh, 69px);
+  font: 780 1.3rem Outfit;
+  letter-spacing: -0.02em;
+  border-radius: 20px;
+}
+.world .controls button.gold,
+.world .introbtn,
+.world .login .gold,
+.world .tcenter .gold,
+.world .editor .gold,
+.world .guidenext,
+.world .panel-vote .gold {
+  color: #36203c;
+  background: linear-gradient(
+    178deg,
+    #ffec75,
+    #ffcf25 54%,
+    #ffc01c 55%,
+    #ffcb23
+  );
+  border: 2px solid #fff7bb;
+  box-shadow:
+    0 5px 0 #e79713,
+    0 11px 19px -6px #70401463,
+    inset 0 2px 0 #ffffffcf;
+  font-weight: 800;
+}
+.world .controls button.gold {
+  font-size: 1.52rem;
+}
+.world .controls .cancelready {
+  filter: saturate(0.32);
+}
+.world .controls .gold svg {
+  width: 25px;
+  height: 25px;
+}
+.world .gold:hover:not(:disabled),
+.world .guidenext:hover:not(:disabled),
+.world .introbtn:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+}
+.world .leave,
+.world .spectext {
+  margin-top: 15px;
+  color: var(--ink);
+  font-weight: 640;
+}
+.world .chatwin,
+.world .discussion {
+  box-shadow:
+    0 5px 0 var(--edge),
+    0 15px 32px -9px var(--shade);
+  border: 2px solid var(--mist);
+  border-radius: 26px;
+}
+.world .chatwin header,
+.world .discussion header {
+  font-family: Outfit;
+  font-weight: 750;
+}
+.world .chatwin header svg,
+.world .discussion header > svg {
+  color: var(--brand);
+}
+.world .chatbody form button:not(.chatemoji) {
+  background: linear-gradient(145deg, #485bff, #3048da);
+  color: white;
+  box-shadow: 0 2px 0 #203293;
+}
+.world .chatbody form button:disabled {
+  opacity: 0.8;
+}
+.world .chatbody form {
+  border-radius: 18px;
+}
+.world .chatwin {
+  max-height: calc(100dvh - var(--head) - 52px);
+}
+
+/* Table, reveal, vote and rewards */
+.world.atgame {
+  --head: 92px;
+}
+.world.atgame .gamesign .logo {
+  font-size: 2.75rem;
+}
+.world.atgame .gamesign .logomark {
+  transform: scale(1);
+}
+.world.atgame .avatarframe {
+  height: 54px;
+  width: 54px;
+}
+.world.atgame .sky {
+  background:
+    radial-gradient(ellipse at 45% 48%, var(--sun), transparent 83%),
+    linear-gradient(150deg, var(--tide), var(--horizon));
+}
+.world .playing,
+.world .playing:has(.match),
+.world .playing:has(.intro) {
+  background: none;
+}
+.world .playing:has(.match) {
+  align-items: center;
+}
+.world .match {
+  width: min(92%, 1170px);
+  padding: 11px 0 30px;
+}
+.world .matchhead {
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.world .roundtag {
+  font-weight: 820;
+  font-size: 1.31rem;
+  line-height: 1.04;
+}
+.world .roundtag small,
+.world .sectiontitle small,
+.world .myword {
+  background: var(--mist);
+  color: var(--ink);
+  font: 650 0.91rem Outfit;
+  padding: 6px 11px;
+  border-radius: 22px;
+}
+.world .steps {
+  border-radius: 38px;
+  padding: 5px;
+  background: var(--mist);
+  color: var(--ink);
+  box-shadow: 0 2px 0 #284c7433;
+}
+.world .steps .current {
+  background: linear-gradient(160deg, #575cff, #3035bb);
+  box-shadow: 0 2px 0 #202782;
+  color: white;
+}
+.world .countdown {
+  background: var(--foil);
+  padding: 7px 14px 7px 10px;
+  box-shadow: var(--hard);
+  border-radius: 24px;
+  justify-content: center;
+}
+.world .cue {
+  margin: 8px 0 13px;
+}
+.world .cue b {
+  font-family: Outfit;
+  font-size: 1.08rem;
+}
+.world .cue form {
+  border: 2px solid var(--mist);
+  box-shadow: 0 4px 0 var(--shade);
+  margin: 8px 0 16px;
+}
+.world .eventname {
+  padding: 4px 11px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+.world .speaking {
+  background: #00ad7d;
+  box-shadow: 0 0 0 3px white;
+}
+.world .sectiontitle h2 {
+  font-weight: 830;
+}
+.world .verdictbox h3 {
+  font-size: 1.5rem;
+  font-weight: 820;
+  margin: 5px 0;
+}
+.world .verdictbox summary,
+.world .toolbar,
+.world .introtrack button,
+.world .starts {
+  color: var(--ink);
+}
+.world .toolbar button {
+  font-family: Outfit;
+  font-size: 0.92rem;
+  font-weight: 720;
+}
+.world .toolbar .bar button {
+  border: none;
+  padding: 8px 12px;
+  border-radius: 13px;
+}
+.world .toolbar .bar .ico {
+  width: 40px;
+  padding: 0;
+}
+.world .introtrack span {
+  background: var(--mist);
+}
+.world .introtrack [aria-current="step"] {
+  color: var(--brand);
+}
+.world .introactions .goback {
+  color: var(--ink);
+}
+.world .play,
+.world .login,
+.world .panel,
+.world .tutorial {
+  border-radius: 27px;
+  border: 3px solid var(--mist);
+  box-shadow:
+    0 6px var(--edge),
+    0 23px 80px #0a154b39;
+}
+.world .introbtn,
+.world .guidenext {
+  font-family: Outfit;
+}
+.world .tcenter .gold {
+  margin: 20px auto 6px;
+  min-width: 60%;
+  padding: 14px;
+}
+.world .victory {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 22px 10px;
+  margin-bottom: 16px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 2% 0, #00c3fc, transparent 50%),
+    radial-gradient(ellipse at 100% 100%, #ff0393, transparent 53%),
+    linear-gradient(160deg, #1a57ed, #7417eb);
+}
+.victory h2 {
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+  font-weight: 840;
+  text-shadow: 0 3px #30188a50;
+}
+.victory > .token {
+  width: 84px;
+  height: 84px;
+  animation: bloomin 0.68s both;
+}
+.gains {
+  justify-content: center;
+  gap: 8px;
+  margin-top: 13px;
+}
+.gains span {
+  gap: 4px;
+  border-radius: 25px;
+  padding: 4px 11px;
+  background: #23165e65;
+  min-height: 35px;
+  font: 760 1rem Outfit;
+}
+.gains .token {
+  width: 27px;
+  height: 27px;
+}
+.world .loginbg {
+  background: none;
+  pointer-events: none;
+}
+.world .loginbg i {
+  border: 5px solid white;
+  box-shadow:
+    0 10px 0 #fafdff80,
+    0 19px 40px var(--shade);
+}
+.world .loginbg i:before {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border: 1.9vw solid #ffffff9e;
+  border-radius: 50%;
+  transform: rotate(17deg);
+}
+.world .loginbg i:last-child {
+  display: none;
+}
+.world .login .logo {
+  margin-top: 13px;
+}
+.world .modal {
+  background: #12174759;
+}
+.world .panel header {
+  padding: 16px 19px;
+  font-weight: 790;
+  font-size: 1.48rem;
+  border-bottom: 0;
+  background: linear-gradient(145deg, var(--subtle), var(--panel));
+}
+.world .panel header .token {
+  width: 37px;
+  height: 37px;
+  margin-right: 4px;
+  animation: bloomin 0.43s;
+}
+.world .panel .flat {
+  border-radius: 13px;
+  box-shadow: 0 3px 0 var(--line);
+}
+.panel .panelbody {
+  padding-top: 9px;
+}
+.panel .tcenter > .portrait {
+  box-shadow:
+    0 0 0 5px var(--panel),
+    0 0 0 9px var(--brand);
+  margin-top: 16px;
+}
+.world .panel .stack button,
+.world .playerline,
+.world .tcenter button:not(.gold) {
+  background: var(--subtle);
+  border: 0;
+  font-family: Outfit;
+  font-weight: 660;
+  padding: 13px 15px;
+}
+.world .tcenter button .token {
+  height: 24px;
+  width: 24px;
+}
+.world .panel .stack button:hover,
+.world .playerline:hover,
+.world .tcenter button:not(.gold):hover {
+  background: var(--line);
+}
+.world .stack svg {
+  color: var(--brand);
+}
+.treasure {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.treasure span {
+  padding: 13px 8px;
+  justify-content: center;
+  gap: 5px;
+  background: var(--subtle);
+  border-radius: 17px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.treasure strong {
+  color: var(--ink);
+  font: 800 1.24rem Outfit;
+}
+.quest {
+  border-top: 1px solid var(--line);
+  gap: 13px;
+  padding: 18px 0;
+}
+.quest > .token {
+  width: 44px;
+  height: 44px;
+}
+.quest > div {
+  flex: 1;
+}
+.quest b {
+  font: 730 1.04rem Outfit;
+}
+.quest small {
+  font-size: 0.75rem;
+}
+.prize {
+  display: inline-flex;
+  gap: 4px;
+  font: 760 1.04rem Outfit;
+}
+.prize .token {
+  width: 28px;
+  height: 28px;
+}
+.xpstrip {
+  display: block;
+  margin-top: 6px;
+  height: 10px;
+  background: var(--line);
+  box-shadow: none;
+}
+.xpstrip i {
+  background: linear-gradient(#23dfb9, #02b79c);
+}
+.quests > small {
+  display: block;
+  font-size: 0.81rem;
+  line-height: 1.5;
+}
+.emptytrophy,
+.podium {
+  background:
+    radial-gradient(ellipse at 75% 0%, #ba3eff, transparent 70%),
+    linear-gradient(140deg, #268dff, #4834d7);
+  color: white;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  margin: 0 0 14px;
+}
+.emptytrophy .token {
+  width: 70px;
+  height: 70px;
+}
+.podium {
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 40px 12px 14px;
+}
+.place {
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-align: center;
+  gap: 4px;
+  font: 650 0.95rem Outfit;
+  max-width: 40%;
+  animation: rise 0.48s backwards;
+}
+.place > div {
+  position: relative;
+  width: 63%;
+  max-width: 68px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #bce7ff;
+  background: white;
+}
+.place strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.place0 {
+  order: 2;
+  margin-bottom: 18px;
+}
+.place0 > div {
+  border-color: #ffe05c;
+  width: 75%;
+  max-width: 81px;
+}
+.place1 {
+  order: 1;
+}
+.place2 {
+  order: 3;
+}
+.place2 > div {
+  border-color: #ffae7a;
+}
+.place svg {
+  position: absolute;
+  top: -27px;
+  width: 31px;
+  height: 31px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-8deg);
+}
+.place b {
+  font-size: 0.81rem;
+  background: #21166166;
+  padding: 4px 9px;
+  border-radius: 12px;
+}
+.scoreline {
+  gap: 12px;
+  border-radius: 15px;
+  padding: 10px 12px;
+  letter-spacing: -0.01em;
+  font: 620 1rem Outfit;
+  margin: 5px 0;
+}
+.scoreline small {
+  display: block;
+  font: 550 0.76rem Jakarta;
+  color: var(--muted);
+}
+.scoreline > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scoreline.self {
+  background: var(--subtle);
+}
+.scoreline > b {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--brand);
+}
+.scoreline > span:not(.photo) {
+  width: 22px;
+  text-align: center;
+}
+.scoreline .photo {
+  width: 42px;
+  height: 42px;
+}
+
+@media (min-width: 881px) {
+  .world .deck:has(.card:nth-child(7)) {
+    padding: 7px 10px 14px;
+    margin: -7px -10px -14px;
+    max-height: clamp(360px, 53dvh, 500px);
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mist) transparent;
+  }
+  .world .deck:has(.card:nth-child(10)) .card {
+    height: 174px;
+  }
+  .world .deck:has(.card:nth-child(10)) .cardface {
+    width: 65px;
+  }
+}
+@media (max-width: 1170px) {
+  .world .hall {
+    grid-template-columns: 86px minmax(0, 1.82fr) minmax(303px, 1fr);
+    gap: 22px;
+  }
+  .world .hallhead h1 {
+    font-size: 2rem;
+  }
+  .world .readycount {
+    font-size: 0.91rem;
+    padding: 8px 10px;
+  }
+  .world .meter {
+    gap: 3px;
+  }
+  .world .meter i {
+    width: 7px;
+    height: 11px;
+  }
+  .world .cardface {
+    width: min(47%, 10.5dvh);
+  }
+  .world .card strong {
+    margin-top: 9px;
+  }
+  .world .card {
+    border-radius: 19px;
+  }
+  .world .controls {
+    gap: 15px;
+  }
+  .wallet {
+    gap: 14px;
+    margin: 0;
+  }
+  .wallet span {
+    min-width: 52px;
+    padding: 0 10px 0 24px;
+  }
+  .wallet .token {
+    width: 31px;
+    height: 31px;
+  }
+  .hudtools {
+    gap: 8px;
+  }
+  .hudkey {
+    width: 37px;
+    height: 37px;
+    border-radius: 13px;
+  }
+  .world .chatwin header {
+    padding: 17px 14px;
+    font-size: 1.16rem;
+  }
+  .shortcut {
+    font-size: 0.85rem;
+  }
+  .shortcut > span {
+    width: 56px;
+    height: 55px;
+    border-radius: 19px;
+  }
+  .shortcut .token {
+    width: 45px;
+    height: 45px;
+  }
+}
+@media (min-width: 881px) and (max-width: 1010px) {
+  .world .hall {
+    grid-template-columns: 75px minmax(0, 1fr) 283px;
+    gap: 18px;
+  }
+  .world .hallhead h1 {
+    font-size: 1.77rem;
+  }
+  .world .readycount .meter {
+    display: none;
+  }
+  .world .controls button,
+  .world .controls button.gold {
+    font-size: 1.15rem;
+  }
+  .world .deck {
+    gap: 13px;
+  }
+  .world .card {
+    height: clamp(159px, 22vh, 183px);
+    box-shadow:
+      0 0 0 2px white,
+      0 5px 0 1px #e2eeff,
+      0 8px 13px var(--shade);
+  }
+  .world .cardface {
+    margin-top: 13%;
+    width: 43%;
+  }
+  .world .pen {
+    width: 21px;
+    height: 21px;
+  }
+  .world .pen svg {
+    width: 12px;
+  }
+  .world .tag {
+    margin-top: 4px;
+    font-size: 0.78rem;
+  }
+  .world .chatwin header {
+    font-size: 1.07rem;
+  }
+  .world .presence {
+    font-size: 0.72rem;
+  }
+  .world .chatbody .msg {
+    font-size: 0.88rem;
+  }
+  .world .meter {
+    display: none;
+  }
+}
+@media (max-height: 810px) and (min-width: 881px) {
+  main.world {
+    --head: 97px;
+  }
+  .world .hall {
+    padding: 13px 0 28px;
+  }
+  .world .card {
+    height: clamp(150px, min(25.6dvh, 18vw), 208px);
+  }
+  .world .cardface {
+    width: min(43%, 9.6dvh);
+    margin-top: 7%;
+  }
+  .world .card strong {
+    margin-top: 8px;
+    font-size: clamp(1.14rem, 11cqw, 1.5rem);
+  }
+  .world .tag {
+    margin-top: 4px;
+    font-size: 0.82rem;
+  }
+  .world .hallhead {
+    margin-bottom: 17px;
+  }
+  .world .hallhead h1 {
+    font-size: 2.07rem;
+  }
+  .world .controls {
+    margin-top: 23px;
+  }
+  .world .controls button {
+    height: 53px;
+  }
+  .world .deck {
+    gap: 16px;
+  }
+  .world .chatwin {
+    min-height: 405px;
+  }
+  .gamesign .logo {
+    font-size: 2.84rem;
+  }
+  .gamesign .logomark {
+    transform: scale(1.08);
+  }
+  .shortcuts {
+    gap: 23px;
+  }
+  .shortcut > span {
+    width: 55px;
+    height: 53px;
+    border-radius: 18px;
+  }
+  .shortcut .token {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-height: 810px) {
+  main.world.atgame {
+    --head: 77px;
+  }
+  .world .match {
+    padding: 6px 0 15px;
+  }
+  .world .matchhead {
+    margin-bottom: 12px;
+  }
+  .world .matchhead .steps span {
+    padding-block: 7px;
+  }
+  .world .countdown {
+    padding-block: 5px;
+  }
+  .world .sectiontitle h2 {
+    font-size: 1.58rem;
+  }
+  .world .cue {
+    margin: 4px 0 9px;
+  }
+  .world .gametable:not(.trainingtable) {
+    margin-bottom: 16px;
+  }
+  .world .toolbar {
+    margin-top: 10px;
+  }
+  .world.atgame .gamesign .logo {
+    font-size: 2.25rem;
+  }
+  .world.atgame .gamesign .logomark {
+    transform: scale(0.86);
+  }
+  .world.atgame .gamesign {
+    gap: 0;
+  }
+}
+@media (max-width: 960px) {
+  .hud .expand {
+    display: none;
+  }
+  .wallet {
+    gap: 0;
+    flex-direction: column;
+  }
+  .wallet span {
+    font-size: 0.84rem;
+    line-height: 21px;
+    width: 100%;
+  }
+  .wallet span + span {
+    margin-top: 6px;
+  }
+  .wallet .token {
+    width: 26px;
+    height: 26px;
+    top: -2px;
+  }
+  .world .roundtag {
+    font-size: 1rem;
+  }
+  .world .roundtag small {
+    padding: 3px 0;
+    font-size: 0.78rem;
+    background: none;
+  }
+  .world .steps {
+    padding: 3px;
+    gap: 0;
+  }
+}
+@media (max-width: 880px) {
+  main.world {
+    --head: 95px;
+  }
+  .world .hall {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(92%, 645px);
+    gap: 29px;
+    padding: 14px 0 27px;
+  }
+  .shortcuts {
+    grid-row: 2;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: space-evenly;
+    padding: 0;
+  }
+  .shortcut {
+    font-size: 0.8rem;
+  }
+  .shortcut > span {
+    width: 49px;
+    height: 48px;
+    border-radius: 16px;
+  }
+  .shortcut .token {
+    width: 40px;
+    height: 40px;
+  }
+  .sc-chat {
+    display: flex;
+  }
+  .sc-list > span b {
+    display: block;
+  }
+  .world .card {
+    height: clamp(130px, min(26.5vw, 24dvh), 210px);
+  }
+  .world .cardface {
+    width: 43%;
+  }
+  .world .deck {
+    gap: 17px;
+  }
+  .world .controls {
+    margin-top: 23px;
+  }
+  .world .controls button {
+    height: 53px;
+  }
+  .world .hallhead {
+    margin-bottom: 18px;
+  }
+  .gamesign .logo {
+    font-size: 2.8rem;
+  }
+  .gamesign .logomark {
+    transform: scale(1);
+  }
+  .avatarframe {
+    width: 52px;
+    height: 52px;
+  }
+  .world .board:has(.card:nth-child(7)) .controls {
+    position: sticky;
+    bottom: 17px;
+    z-index: 2;
+  }
+}
+@media (max-width: 720px) {
+  .hud .sound {
+    display: none;
+  }
+  .idname {
+    width: 78px;
+  }
+  .idname > b {
+    font-size: 1rem;
+  }
+  .levelbar small {
+    font-size: 0.6rem;
+  }
+  .gamesign .logo {
+    font-size: 2.4rem;
+    gap: 10px;
+    -webkit-text-stroke-width: 6px;
+  }
+  .gamesign .logomark {
+    transform: scale(0.85);
+  }
+  .gamesign {
+    gap: 2px;
+  }
+  .world .sessionmode {
+    font-size: 0.69rem;
+    padding: 2px;
+  }
+  .world .cardface {
+    width: 41%;
+  }
+  .world .card strong {
+    font-size: 1.21rem;
+  }
+  .world .card {
+    border-radius: 17px;
+  }
+  .world .controls button,
+  .world .controls button.gold {
+    font-size: 1.15rem;
+    border-radius: 16px;
+  }
+  .world .hallhead h1 {
+    font-size: 1.85rem;
+  }
+  .world .controls .gold svg {
+    width: 20px;
+    height: 20px;
+  }
+  .world .hudkey {
+    width: 35px;
+    height: 35px;
+  }
+  .world .matchhead {
+    margin-bottom: 13px;
+  }
+  .world .toolbar button {
+    font-size: 0.84rem;
+  }
+  .world .myword {
+    font-size: 0.78rem;
+    padding: 4px 7px;
+    gap: 3px;
+  }
+  .world .myword b {
+    font-size: 0.93rem;
+  }
+  .world .cue b {
+    font-size: 0.97rem;
+  }
+  .world .steps > svg {
+    display: none;
+  }
+  .world .steps span {
+    padding: 7px;
+  }
+  .world .countdown {
+    min-width: 65px;
+    gap: 4px;
+    padding: 5px 7px;
+  }
+  .world .match {
+    width: 94%;
+  }
+  .world .cue form {
+    padding: 5px;
+  }
+}
+@media (max-width: 560px) {
+  main.world,
+  main.world.atgame {
+    --head: 83px;
+  }
+  .world .hall {
+    padding: 8px 0 20px;
+    gap: 24px;
+    align-content: center;
+  }
+  .hud {
+    width: 93%;
+  }
+  .identity {
+    gap: 6px;
+    padding: 0;
+  }
+  .avatarframe,
+  .world.atgame .avatarframe {
+    width: 44px;
+    height: 44px;
+    padding: 3px;
+  }
+  .avatarframe b {
+    font-size: 0.7rem;
+    min-width: 20px;
+    height: 20px;
+    border-width: 2px;
+  }
+  .idname {
+    width: 57px;
+  }
+  .idname > b {
+    font-size: 0.85rem;
+  }
+  .levelbar {
+    height: 11px;
+  }
+  .levelbar small {
+    line-height: 11px;
+    font-size: 0.5rem;
+  }
+  .wallet {
+    margin-left: 4px;
+  }
+  .wallet span {
+    font-size: 0.73rem;
+    line-height: 18px;
+    min-width: 40px;
+    padding: 0 5px 0 17px;
+  }
+  .wallet .token {
+    width: 22px;
+    height: 22px;
+  }
+  .hudtools {
+    gap: 4px;
+  }
+  .hud .light {
+    display: none;
+  }
+  .world .hudkey {
+    width: 33px;
+    height: 33px;
+    border-radius: 12px;
+  }
+  .world .hudkey svg {
+    width: 19px;
+    height: 19px;
+  }
+  .world .gamesign .logo {
+    font-size: 2.18rem;
+    gap: 5px;
+  }
+  .world .gamesign .logomark {
+    transform: scale(0.78);
+  }
+  .world .sessionmode {
+    font-size: 0.63rem;
+    gap: 3px;
+  }
+  .world .sessionmode svg {
+    width: 13px;
+    height: 13px;
+  }
+  .world .hallhead {
+    margin-bottom: 14px;
+  }
+  .world .hallhead h1 {
+    font-size: clamp(1.47rem, 6.2vw, 1.82rem);
+  }
+  .world .readycount {
+    font-size: 0.8rem;
+    padding: 6px 9px;
+    gap: 6px;
+  }
+  .world .meter {
+    display: flex;
+    gap: 2px;
+  }
+  .world .meter i {
+    width: 6px;
+    height: 10px;
+  }
+  .world .meter:has(i:nth-child(10)) {
+    display: none;
+  }
+  .world .deck {
+    gap: 13px 14px;
+    padding: 0 2px;
+  }
+  .world .card {
+    height: clamp(118px, min(36vw, calc((100dvh - 354px) / 3)), 166px);
+    border-radius: 16px;
+    box-shadow:
+      inset 0 2px 2px #ffffff66,
+      0 0 0 2px white,
+      0 4px 0 1px #dbedff,
+      0 8px 12px #19598932;
+  }
+  .world .cardface {
+    width: min(34%, 6.65dvh);
+    margin-top: 7px;
+  }
+  .world .card strong {
+    font-size: 1.09rem;
+    line-height: 1.05;
+    margin-top: 6px;
+  }
+  .world .tag {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    min-height: 17px;
+    margin-top: 4px;
+  }
+  .world .tag svg {
+    width: 12px;
+    height: 12px;
+  }
+  .world .num,
+  .world .card .num {
+    font-size: 0.9rem;
+  }
+  .world .controls {
+    gap: 12px;
+    margin-top: 19px;
+  }
+  .world .controls button,
+  .world .controls button.gold {
+    height: 46px;
+    font-size: 1rem;
+    gap: 6px;
+    padding: 7px;
+  }
+  .world .controls button.gold {
+    font-size: 1.1rem;
+  }
+  .world .shortcut {
+    font-size: clamp(0.62rem, 2.85vw, 0.8rem);
+    gap: 8px;
+  }
+  .shortcut > span {
+    width: 44px;
+    height: 42px;
+    border-radius: 14px;
+  }
+  .shortcut .token {
+    width: 35px;
+    height: 35px;
+  }
+  .shortcuts {
+    gap: 3px;
+    justify-content: space-between;
+  }
+  .world .panel,
+  .world .tutorial {
+    border-width: 1px;
+    border-radius: 20px;
+  }
+  .world .sectiontitle small {
+    font-size: 0.75rem;
+    padding: 4px 7px;
+  }
+  .world .roundtag {
+    font-size: 0.91rem;
+  }
+  .world .roundtag small {
+    font-size: 0.69rem;
+  }
+  .world .matchhead {
+    gap: 4px;
+  }
+  .world .steps span.current {
+    font-size: 0.78rem;
+    padding: 7px 10px;
+  }
+  .world .reviewcards {
+    padding: 8px;
+  }
+  .world .toolbar .bar button {
+    padding-inline: 8px;
+  }
+  .world .toolbar .bar .ico {
+    width: 34px;
+    height: 34px;
+  }
+  .treasure span {
+    flex-wrap: wrap;
+  }
+  .world .login {
+    padding: 25px 17px;
+  }
+  .world .login .logo {
+    font-size: 3rem;
+  }
+  .world .loginbg {
+    display: none;
+  }
+  .world.gate > .center {
+    position: fixed;
+    inset: 0;
+    padding: 15px;
+  }
+}
+@media (max-width: 560px) {
+  .emptyseat {
+    font-size: 0.87rem;
+    border-radius: 16px;
+  }
+  .emptyseat:last-child:nth-child(3) {
+    grid-column: 1/-1;
+    min-height: 50px;
+    flex-direction: row;
+  }
+  .emptyseat:last-child:nth-child(3) span {
+    width: 28px;
+    font-size: 1.1rem;
+  }
+  .minplayers {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 375px) {
+  .world .gamesign .logo {
+    font-size: 1.93rem;
+    gap: 3px;
+  }
+  .world .gamesign .logomark {
+    transform: scale(0.68);
+  }
+  .world .sessionmode {
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 355px) {
+  .world .idname,
+  .world .meter {
+    display: none;
+  }
+  .world .hudkey {
+    width: 31px;
+    height: 31px;
+  }
+  .world .cardface {
+    width: 36%;
+  }
+  .world .card .num {
+    font-size: 0.76rem;
+  }
+  .world .controls button,
+  .world .controls button.gold {
+    font-size: 0.91rem;
+  }
+  .world .shortcut {
+    font-size: 0.62rem;
+  }
+  .world .shortcut > span {
+    width: 39px;
+    height: 39px;
+  }
+  .world .toolbar {
+    gap: 7px;
+  }
+  .world .steps span.current {
+    padding-inline: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky *,
+  .world *,
+  .world *:before,
+  .world *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -5,7 +5,7 @@ import {
   Sun,
   Volume2,
   VolumeX,
-  Settings,
+  Star,
   Users,
   Trophy,
   BookOpen,
@@ -22,7 +22,6 @@ import {
   Heart,
   Shield,
   Gamepad2,
-  Radio,
   Home,
 } from "lucide-react";
 import "./style.css";
@@ -31,7 +30,7 @@ import { Match, Confetti } from "./match";
 import { Intro, Reminder } from "./intro";
 import { Tutorial } from "./tutorial";
 import { Logo, Photo, Editor } from "./profile";
-import { Camera, Pencil, MessageCircleMore, CircleCheck } from "lucide-react";
+import { Camera, Pencil, MessageCircleMore, Play } from "lucide-react";
 import {
   initial,
   connect,
@@ -42,6 +41,8 @@ import {
   logout,
 } from "./session";
 import { modes } from "./server/game.js";
+import { GameHUD, Sky, Shortcuts, Token, Ranking, Missions } from "./arcade";
+import "./arcade.css";
 const reactions = [
   "🤨",
   "😂",
@@ -62,6 +63,7 @@ const labels = {
   closet: "Mon profil",
   list: "Joueurs",
   ranking: "Classement",
+  missions: "Missions du jour",
   settings: "Réglages",
   book: "Carnet privé",
   profile: "Profil",
@@ -301,7 +303,7 @@ function Login({ error }) {
     <div className="center">
       <div className="sheet login">
         <Logo />
-        <h2>Bienvenue sur Ekko</h2>
+        <h2>Rejoins la table</h2>
         <p>
           À ta première visite, saisis le code partagé par l’administration.
         </p>
@@ -321,7 +323,7 @@ function Login({ error }) {
             button="Valider"
           />
         ) : (
-          <p>Code accepté !</p>
+          <p>Code accepté ! Connecte-toi avec ton compte Google.</p>
         )}
         <button
           className="gold"
@@ -407,6 +409,11 @@ function App() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [p, game, modal, showGuide]);
+  effect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", night ? "#2d2d88" : "#63e8db");
+  }, [night]);
   function theme() {
     localStorage.theme = night ? "day" : "night";
     dark(!night);
@@ -418,7 +425,8 @@ function App() {
   );
   if (!s || !p)
     return (
-      <main className={night ? "night" : ""}>
+      <main className={"world gate" + (night ? " night" : "")}>
+        <Sky />
         <div className="loginbg">
           <i />
           <i />
@@ -452,6 +460,7 @@ function App() {
           : "";
   const joins = ids.filter((i) => s.users[i].join),
     ready = joins.filter((i) => s.users[i].ready);
+  const seats = Math.max(3, joins.length);
   function choose(i) {
     select(i);
     open("profile");
@@ -500,21 +509,9 @@ function App() {
           </>
         );
       case "ranking":
-        return (
-          <>
-            {!online && <p>Classement de l’entraînement</p>}
-            {[...scoreboard]
-              .sort((a, b) => b.xp - a.xp)
-              .map((o, i) => (
-                <div key={i} className="row">
-                  {i + 1}. {picture(s.users[o.id] || o)} {o.name}
-                  <small>
-                    {o.wins} vict. · {o.xp} XP
-                  </small>
-                </div>
-              ))}
-          </>
-        );
+        return <Ranking {...{ scoreboard, s, online }} />;
+      case "missions":
+        return <Missions {...{ p, now, online }} />;
       case "profile":
         return q ? (
           <div className="tcenter">
@@ -537,23 +534,10 @@ function App() {
               </h3>
             )}
             {id === target && (
-              <details>
-                <summary>Missions du jour</summary>
-                <p>
-                  Terminer 3 parties ·{" "}
-                  {q.day === new Date(now).toISOString().slice(0, 10)
-                    ? Math.min(3, q.daily)
-                    : 0}
-                  /3 · 5 cristaux
-                </p>
-                <p>
-                  {q.winbonus &&
-                  q.day === new Date(now).toISOString().slice(0, 10)
-                    ? "✅ "
-                    : ""}
-                  Remporter une partie · 3 cristaux
-                </p>
-              </details>
+              <button onClick={() => open("missions")}>
+                <Token kind="missions" />
+                Missions du jour
+              </button>
             )}
             {id === target && !mine ? (
               <button onClick={closet}>
@@ -599,6 +583,14 @@ function App() {
       case "settings":
         return (
           <div className="stack">
+            <button onClick={() => open("list")}>
+              <Users />
+              Joueurs
+            </button>
+            <button onClick={() => open("missions")}>
+              <Star />
+              Missions du jour
+            </button>
             <button onClick={theme}>
               {night ? <Sun /> : <Moon />} Mode {night ? "clair" : "sombre"}
             </button>
@@ -932,8 +924,23 @@ function App() {
         <div className="gamebody">
           <div className="tcenter">
             <Confetti />
-            <Trophy size={50} fill="#ffc546" />
-            <h2>Victoire · {s.winner}</h2>
+            <div className="victory">
+              <Token kind="ranking" />
+              <h2>Victoire · {s.winner}</h2>
+              {mine && (
+                <div className="gains">
+                  <span>+{s.roles[id].gain} XP</span>
+                  <span>
+                    <Token kind="coin" />+{s.roles[id].gain}
+                  </span>
+                  {s.roles[id].crystals > 0 && (
+                    <span>
+                      <Token kind="gem" />+{s.roles[id].crystals}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
             <p>
               Enquêteur de la partie ·{" "}
               {name(
@@ -979,63 +986,22 @@ function App() {
   }
   return (
     <main
-      className={night ? "night" : ""}
+      className={
+        "world " + (game ? "atgame" : "inlobby") + (night ? " night" : "")
+      }
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("button")) chime(420);
       }}
     >
-      <div className="topbar">
-        <div className="topinner">
-          <div className="brand">
-            <Logo />
-            <button className="training" onClick={() => open("settings")}>
-              {online ? <Radio size={16} /> : <Gamepad2 size={17} />}
-              {online ? "En ligne" : "Entraînement"}
-            </button>
-          </div>
-          <nav>
-            <button className="active" onClick={() => open("list")}>
-              <Users />
-              {game ? "Joueurs" : "Hall"}
-            </button>
-            <button onClick={() => open("ranking")}>
-              <Trophy />
-              Classement
-            </button>
-            <button onClick={() => open("rules")}>
-              <BookOpen />
-              Règles
-            </button>
-          </nav>
-          <div className="actions">
-            <Icon
-              icon={sound ? Volume2 : VolumeX}
-              title={sound ? "Couper le son" : "Activer le son"}
-              click={mute}
-            />
-            <Icon
-              icon={night ? Sun : Moon}
-              title={night ? "Mode clair" : "Mode sombre"}
-              click={theme}
-            />
-            <Icon
-              icon={Settings}
-              title="Réglages"
-              click={() => open("settings")}
-            />
-            <button
-              className="myphoto"
-              aria-label="Mon profil"
-              title="Mon profil"
-              onClick={() => (mine ? choose(id) : closet())}
-            >
-              {picture(p)}
-            </button>
-          </div>
-        </div>
-      </div>
+      <Sky />
+      <GameHUD
+        {...{ p, open, online, sound, mute, theme, night }}
+        report={error}
+        profile={() => choose(id)}
+      />
       {!game ? (
         <div className="hall">
+          <Shortcuts open={open} count={ids.length} />
           <div className="board">
             <div className="hallhead">
               <h1>Hall d’attente</h1>
@@ -1044,17 +1010,14 @@ function App() {
                   <>
                     <span>
                       <b>
-                        {ready.length}/{joins.length}
+                        {ready.length}/{seats}
                       </b>{" "}
                       prêts
                     </span>
                     <div className="meter">
-                      {Array.from(
-                        { length: Math.min(joins.length, 20) },
-                        (_, i) => (
-                          <i key={i} className={i < ready.length ? "on" : ""} />
-                        ),
-                      )}
+                      {Array.from({ length: Math.min(seats, 20) }, (_, i) => (
+                        <i key={i} className={i < ready.length ? "on" : ""} />
+                      ))}
                     </div>
                   </>
                 ) : (
@@ -1121,12 +1084,31 @@ function App() {
                   </button>
                 );
               })}
+              {online &&
+                phase === "hall" &&
+                Array.from(
+                  { length: Math.max(0, 3 - ids.length) },
+                  (_, index) => (
+                    <div
+                      key={"seat" + index}
+                      className="emptyseat"
+                      aria-hidden="true"
+                    >
+                      <span>?</span>Place libre
+                    </div>
+                  ),
+                )}
             </div>
+            {online && phase === "hall" && joins.length < 3 && (
+              <p className="minplayers">
+                Il faut au moins 3 joueurs prêts pour lancer la partie.
+              </p>
+            )}
             <div className="controls">
               {phase === "hall" ? (
                 <>
                   <button
-                    className="gold big"
+                    className={"gold big" + (p.ready ? " cancelready" : "")}
                     onClick={() =>
                       send(
                         "status",
@@ -1134,7 +1116,11 @@ function App() {
                       )
                     }
                   >
-                    <CircleCheck size={22} />
+                    {p.ready ? (
+                      <X size={23} />
+                    ) : (
+                      <Play fill="currentColor" size={24} />
+                    )}
                     {p.ready
                       ? "Annuler"
                       : online && !p.join
@@ -1143,10 +1129,10 @@ function App() {
                   </button>
                   <button
                     className="spectate"
-                    onClick={() => send("status", p.watch ? "wait" : "watch")}
+                    onClick={() => send("status", p.watch ? "hall" : "watch")}
                   >
-                    <Eye />
-                    {p.watch ? "Participer" : "Spectateur"}
+                    {p.watch ? <Home /> : <Eye />}
+                    {p.watch ? "Hall" : "Spectateur"}
                   </button>
                 </>
               ) : (
@@ -1187,10 +1173,6 @@ function App() {
             </header>
             {chatbox()}
           </aside>
-          <button className="mobilechat" onClick={() => open("chat")}>
-            <MessageCircleMore />
-            Discussion · {ids.length} en ligne
-          </button>
         </div>
       ) : (
         <div className="center playing">{gameUI()}</div>
@@ -1213,7 +1195,7 @@ function App() {
                 modal === "chat" && game ? "Spectateurs" : labels[modal]
               }
               aria-modal="true"
-              className="sheet panel"
+              className={"sheet panel panel-" + modal}
               onClick={(e) => e.stopPropagation()}
             >
               <header>
