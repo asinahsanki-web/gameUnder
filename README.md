@@ -25,6 +25,13 @@ Les deux tables de server/setup.sql et la fonction server/index.ts avec server/g
 ## Limites de cette version
 
 Le serveur garde la salle et les profils dans une ligne versionnée. Une interaction ou une synchronisation déclenche le passage des échéances. Les minuteurs reprennent à la reconnexion. Tester la charge avant d’élargir la communauté et prévoir une limitation de débit en amont. Les robots utilisent des indices préparés et des votes simulés. La banque de mots, les variantes de rôles et les récompenses sont une première série. La personnalisation avancée, les saisons et la modération détaillée restent à développer.
+
+## Début de partie
+
+Après le tirage, les cartes présentent le mode, le camp, le rôle, les éventuels liens ou missions et le mot secret. Les joueurs peuvent avancer, revenir en arrière et retrouver leurs informations dans **Mes cartes** pendant la manche. Les spectateurs ont une présentation distincte.
+
+La lecture dure 24 à 36 secondes selon le mode et la taille du groupe. L’action `understood` permet au serveur de démarrer dès que tous les participants ont validé **J’ai compris**. Un joueur inactif ne bloque pas la partie au-delà du temps prévu.
+
 ## Déroulement d’une manche
 
 Chacun pose un indice sur sa carte à son tour. Le panneau Discussion s’ouvre ensuite pour un seul message par joueur encore en lice, puis reste en lecture seule pendant le vote et le verdict. Le vote se fait sur une carte et demande une confirmation. Les spectateurs disposent de leur propre chat. Sur mobile, le panneau de discussion passe au-dessus des cartes pendant le débat.

@@ -7,7 +7,7 @@ import {
   MessagesSquare,
   Eye,
   CircleCheck,
-  Sparkles,
+  BookOpen,
   Lightbulb,
   Vote,
   Ellipsis,
@@ -17,22 +17,6 @@ import {
 } from "lucide-react";
 import { Photo } from "./profile";
 import { send } from "./session";
-import { modes } from "./server/game.js";
-
-export function DrawMode({ s, now }) {
-  const names = Object.keys(modes),
-    landed = s.until - now < 1050;
-  return (
-    <div className={"reveal drawmode" + (landed ? " landed" : "")}>
-      <div className="fan" aria-hidden="true">
-        <i className="c0" />
-        <i className="c3" />
-        <b className="c2">{landed ? <Sparkles size={58} /> : "?"}</b>
-      </div>
-      <h2>{landed ? s.mode : names[Math.floor(now / 280) % names.length]}</h2>
-    </div>
-  );
-}
 export function Confetti() {
   return (
     <div className="bits" aria-hidden="true">
@@ -199,7 +183,7 @@ export function Match({
       <div className="matchhead">
         <div className="roundtag">
           <b>Manche {round}</b>
-          <small>{s.mode}</small>
+          <small>Mode {s.mode}</small>
         </div>
         <div className="steps" aria-label="Étapes de la manche">
           {stages.map(([key, title, Icon], index) => (
@@ -237,7 +221,11 @@ export function Match({
                     : mine.team + " · " + mine.role
                 }
               >
-                <LockKeyhole size={14} /> Ton mot <b>{mine.word || "Aucun"}</b>
+                <LockKeyhole size={14} />{" "}
+                {s.mode === "Double mot"
+                  ? "Tes mots secrets"
+                  : "Ton mot secret"}{" "}
+                <b>{mine.word || "Aucun"}</b>
               </div>
             ) : (
               <div className="myword">
@@ -396,15 +384,10 @@ export function Match({
           )}
           <div className="toolbar">
             {mine && !mine.dead && (
-              <div>
-                <b>
-                  {mine.team === "?"
-                    ? "Camp secret"
-                    : mine.team + " · " + mine.role}
-                </b>
-                {mine.mark && " · " + mine.mark + " avec " + name(mine.link)}
-                {mine.mission && <small>{mine.mission}</small>}
-              </div>
+              <button className="reviewcards" onClick={() => open("reminder")}>
+                <BookOpen size={17} />
+                Mes cartes
+              </button>
             )}
             {controls}
           </div>

@@ -100,6 +100,9 @@ function step() {
   tick(s, now);
   if (prev !== s.phase || oldTurn !== s.turn) {
     autoAt = now + 1350;
+    if (s.phase === "secret" && s.roles[me]) {
+      for (const bot of bots) act(s, bot, task("understood", s.serial), now);
+    }
     if (s.phase === "hall") {
       p.join = Date.now();
       p.watch = false;
@@ -358,6 +361,7 @@ export function send(type, value?: any) {
         return true;
       } else {
         act(s, me, task(type, value), Date.now());
+        if (type === "understood") autoAt = Date.now() + 1350;
         if (type === "profile" && value.photo !== undefined)
           s.users[me].photo = value.photo;
       }

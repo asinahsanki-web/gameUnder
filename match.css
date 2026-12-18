@@ -544,12 +544,6 @@
   position: relative;
   animation: rise 0.38s;
 }
-.scene .role {
-  animation: unfold 0.68s cubic-bezier(0.2, 0.7, 0.25, 1);
-}
-.scene .portrait {
-  animation: stamp 0.56s 0.17s backwards;
-}
 .scene .row {
   animation: rise 0.45s backwards;
 }
@@ -567,42 +561,6 @@
   border-radius: 3px;
   background: var(--card);
   animation: fall 2s linear both;
-}
-.fan {
-  height: 151px;
-  width: 110px;
-  position: relative;
-  margin: 18px auto 30px;
-}
-.fan > * {
-  position: absolute;
-  inset: 0;
-  border-radius: 15px;
-  background: var(--card);
-  box-shadow: 0 4px 22px #21126925;
-}
-.fan i {
-  transform: rotate(-20deg) translateX(-36px);
-  animation: spread 0.52s backwards;
-}
-.fan i + i {
-  transform: rotate(20deg) translateX(36px);
-}
-.fan b {
-  color: white;
-  font: 800 5.5rem Outfit;
-  display: grid;
-  place-items: center;
-  animation: flip 0.65s infinite;
-}
-.landed .fan b,
-.landed h2 {
-  animation: stamp 0.46s;
-}
-@keyframes spread {
-  from {
-    transform: rotate(0) translateX(0);
-  }
 }
 @keyframes deal {
   from {
@@ -690,13 +648,6 @@
     transform: translateY(100dvh) rotate(630deg);
   }
 }
-@keyframes unfold {
-  0% {
-    transform: perspective(800px) rotateX(85deg);
-    opacity: 0;
-  }
-}
-
 @media (max-width: 1000px) {
   .steps span {
     padding: 8px;

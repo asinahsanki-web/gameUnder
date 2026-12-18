@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import "./style.css";
 import "./match.css";
-import { Match, DrawMode, Confetti } from "./match";
+import { Match, Confetti } from "./match";
+import { Intro, Reminder } from "./intro";
 import { Logo, Photo, Editor } from "./profile";
 import { Camera, Pencil, MessageCircleMore, CircleCheck } from "lucide-react";
 import {
@@ -54,16 +55,8 @@ const reactions = [
   "📝",
   "😭",
 ];
-const phases = {
-  secret: "Ton rôle",
-  indice: "Descriptions",
-  débat: "Discussion",
-  vote: "Vote",
-  verdict: "Verdict",
-  fin: "Résultats",
-  roulette: "Tirage au sort",
-};
 const labels = {
+  reminder: "Mes cartes",
   rules: "Règles du jeu",
   closet: "Mon profil",
   list: "Joueurs",
@@ -684,6 +677,8 @@ function App() {
             )}
           </div>
         );
+      case "reminder":
+        return <Reminder s={s} name={name} />;
       case "book":
         return (
           <>
@@ -934,6 +929,10 @@ function App() {
         )}
       </div>
     );
+    if (phase === "roulette" || phase === "secret")
+      return (
+        <Intro key={s.serial} {...{ s, now, secs, name, chime, controls }} />
+      );
     if (["indice", "débat", "vote", "verdict"].includes(phase))
       return (
         <Match
@@ -960,105 +959,57 @@ function App() {
       <section key={phase} className={"play sheet scene " + phase}>
         <div className="gametop">
           <span>
-            {phase === "roulette" ? "Ekko" : s.mode}{" "}
-            {s.round > 0 ? "· " + s.round : ""}
+            {s.mode} · {s.round}
           </span>
-          <strong>
-            {!mine && phase === "secret" ? "Règles" : phases[phase]}
-          </strong>
+          <strong>Résultats</strong>
           <span className={secs <= 5 ? "urgent" : ""}>
             <Timer size={18} />
             {secs} s
           </span>
         </div>
         <div className="gamebody">
-          {phase === "roulette" ? (
-            <DrawMode s={s} now={now} />
-          ) : end ? (
-            <div className="tcenter">
-              <Confetti />
-              <Trophy size={50} fill="#ffc546" />
-              <h2>Victoire · {s.winner}</h2>
-              <p>
-                Enquêteur de la partie ·{" "}
-                {name(
-                  [...s.order].sort(
-                    (i, j) =>
-                      s.history.filter((v) => s.roles[v[j]]?.team === "Mirages")
-                        .length -
-                      s.history.filter((v) => s.roles[v[i]]?.team === "Mirages")
-                        .length,
-                  )[0],
-                )}
-              </p>
-              <p>
-                Échos · {s.pair[0]} &nbsp; Mirages · {s.pair[1]}
-              </p>
-              {s.order.map((i) => (
-                <div className="row" key={i}>
-                  {picture(s.users[i])}
-                  <b>
-                    {name(i)} {s.roles[i].won ? "🏆" : ""}
-                  </b>
-                  <small>
-                    {s.roles[i].role} {s.roles[i].mark} · +{s.roles[i].gain} XP{" "}
-                    {s.roles[i].crystals > 0 &&
-                      " +" + s.roles[i].crystals + " 💎"}
-                  </small>
-                </div>
-              ))}
-              {s.tourney && (
-                <p>Tournoi · {s.tourney.left} partie(s) restante(s)</p>
+          <div className="tcenter">
+            <Confetti />
+            <Trophy size={50} fill="#ffc546" />
+            <h2>Victoire · {s.winner}</h2>
+            <p>
+              Enquêteur de la partie ·{" "}
+              {name(
+                [...s.order].sort(
+                  (i, j) =>
+                    s.history.filter((v) => s.roles[v[j]]?.team === "Mirages")
+                      .length -
+                    s.history.filter((v) => s.roles[v[i]]?.team === "Mirages")
+                      .length,
+                )[0],
               )}
-              <button
-                className="gold"
-                onClick={() => (online ? open("book") : send("back"))}
-              >
-                {online ? "Voir les votes" : "Revenir au hall"}
-              </button>
-            </div>
-          ) : (
-            <>
-              {mine ? (
-                <div
-                  className={
-                    "role " +
-                    (mine.team === "Mirages"
-                      ? "c3"
-                      : mine.team === "Anomalies"
-                        ? "c1"
-                        : "c0")
-                  }
-                >
-                  <strong>
-                    {mine.team === "?"
-                      ? "Camp secret"
-                      : mine.team + " · " + mine.role}
-                  </strong>{" "}
-                  <b>{mine.word || "Aucun mot"}</b>
-                  {mine.mark && (
-                    <div>
-                      {mine.mark} · {name(mine.link)}
-                    </div>
-                  )}
-                  {mine.mission && <div>{mine.mission}</div>}
-                </div>
-              ) : (
-                <h3>Mode spectateur</h3>
-              )}
-              <div className="reveal">
-                <div className="portrait">{picture(p)}</div>
-                <h2>{s.mode}</h2>
-                <p>{modes[s.mode]}</p>
-                {mine?.role === "Bouffon" && (
-                  <b>Fais-toi éliminer pour gagner.</b>
-                )}
-                {mine?.role === "Fantôme" && (
-                  <b>Devine le mot en cas d’élimination.</b>
-                )}
+            </p>
+            <p>
+              Échos · {s.pair[0]} &nbsp; Mirages · {s.pair[1]}
+            </p>
+            {s.order.map((i) => (
+              <div className="row" key={i}>
+                {picture(s.users[i])}
+                <b>
+                  {name(i)} {s.roles[i].won ? "🏆" : ""}
+                </b>
+                <small>
+                  {s.roles[i].role} {s.roles[i].mark} · +{s.roles[i].gain} XP{" "}
+                  {s.roles[i].crystals > 0 &&
+                    " +" + s.roles[i].crystals + " 💎"}
+                </small>
               </div>
-            </>
-          )}
+            ))}
+            {s.tourney && (
+              <p>Tournoi · {s.tourney.left} partie(s) restante(s)</p>
+            )}
+            <button
+              className="gold"
+              onClick={() => (online ? open("book") : send("back"))}
+            >
+              {online ? "Voir les votes" : "Revenir au hall"}
+            </button>
+          </div>
         </div>
         {controls}
       </section>

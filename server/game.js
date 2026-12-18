@@ -345,7 +345,7 @@ function start(s, t) {
   }
   set(s, "roulette", t, 3);
 }
-function round(s, t) {
+function startClues(s, t) {
   s.round++;
   s.current = shuffle(live(s));
   s.votes = {};
@@ -455,12 +455,12 @@ function check(s, t) {
     s.infected = true;
     return checkInfection(s, t);
   }
-  round(s, t);
+  startClues(s, t);
 }
 function checkInfection(s, t) {
   if (live(s).filter((i) => s.roles[i].side).length * 2 >= live(s).length)
     finish(s, t, "Mirages");
-  else round(s, t);
+  else startClues(s, t);
 }
 function tally(s, t) {
   let l = live(s),
@@ -537,10 +537,18 @@ export function tick(s, t) {
   if (t < s.until) return;
   switch (s.phase) {
     case "roulette":
-      set(s, "secret", t, 8);
+      // Give every player the same deadline, including those with a private link.
+      set(
+        s,
+        "secret",
+        t,
+        24 +
+          (s.mode === "Double identité" ? 6 : 0) +
+          (s.order.length >= 7 || ["Duo", "Trahison"].includes(s.mode) ? 6 : 0),
+      );
       break;
     case "secret":
-      round(s, t);
+      startClues(s, t);
       break;
     case "indice":
       s.logs.push({
@@ -575,7 +583,15 @@ export function act(s, id, { type, value: v }, t) {
   tick(s, t);
   if (
     expired &&
-    ["clue", "debate", "vote", "last", "power", "secret"].includes(type)
+    [
+      "understood",
+      "clue",
+      "debate",
+      "vote",
+      "last",
+      "power",
+      "secret",
+    ].includes(type)
   )
     return;
   let a = s.roles[id],
@@ -681,6 +697,12 @@ export function act(s, id, { type, value: v }, t) {
     return;
   }
   need(playing);
+  if (type === "understood") {
+    need(phase === "secret" && v === s.serial);
+    a.understood = true;
+    if (l.every((i) => s.roles[i].understood)) return startClues(s, t);
+    return;
+  }
   if (type === "secret") {
     need(
       a.link &&
