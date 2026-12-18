@@ -91,13 +91,13 @@ test("Fonction simulée : photos séparées, accès réservé et suppression", a
   };
   try {
     await import("../server/index.ts");
-    async function invoke(user, type, value) {
+    async function invoke(user, type, value, extra = {}) {
       return (
         await handler(
           new Request("https://example.invalid", {
             method: "POST",
             headers: { authorization: user },
-            body: JSON.stringify({ type, value }),
+            body: JSON.stringify({ type, value, ...extra }),
           }),
         )
       ).json();
@@ -117,6 +117,21 @@ test("Fonction simulée : photos séparées, accès réservé et suppression", a
     await invoke(id, "profile", { name: "Alice", portrait: 2, photo: null });
     assert.equal(row.portraits[id], undefined);
     assert.deepEqual((await invoke(other, "photos", [id])).photos, {});
+
+    // First login via a simulated Google identity, followed by a fresh session.
+    const code = "test-only-invite";
+    row.code_hash = Buffer.from(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)),
+    ).toString("hex");
+    const { ticket } = await invoke(guest, "invite", undefined, { code });
+    assert.ok(ticket);
+    const welcome = await invoke(guest, "sync", undefined, { ticket });
+    assert.equal(welcome.tutorialPending, true);
+    assert.equal((await invoke(guest, "tutorialSeen")).tutorialPending, false);
+    assert.equal((await invoke(guest, "sync")).tutorialPending, false);
+    const untouched = await invoke(other, "sync");
+    assert.equal(untouched.tutorialPending, true);
+    assert.equal("tutorialPending" in untouched.users[guest], false);
   } finally {
     globalThis.fetch = orig;
     delete globalThis.Deno;

@@ -58,6 +58,7 @@ function save() {
     day,
     daily,
     winbonus,
+    tutorialPending,
     portrait,
     photo,
   } = s.users[me];
@@ -79,6 +80,7 @@ function save() {
       day,
       daily,
       winbonus,
+      tutorialPending,
       portrait,
       photo,
     }),

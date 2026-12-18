@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Photo } from "./profile";
 import { send } from "./session";
+import { Table } from "./table";
 export function Confetti() {
   return (
     <div className="bits" aria-hidden="true">
@@ -289,7 +290,7 @@ export function Match({
               <Verdict {...{ s, name, Input }} />
             )}
           </div>
-          <div className={"cluecards" + (seats.length > 9 ? " crowded" : "")}>
+          <Table phase={phase}>
             {seats.map((i, j) => {
               const u = users[i],
                 speaker = giving && turn === i;
@@ -373,7 +374,7 @@ export function Match({
                 </div>
               );
             })}
-          </div>
+          </Table>
           {anonymous && (
             <section className="anonymous">
               <h3>Indices anonymes</h3>

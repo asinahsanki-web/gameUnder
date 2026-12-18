@@ -1,0 +1,553 @@
+body:has(.tutorial[open]) {
+  overflow: hidden;
+}
+.tutorial {
+  color: var(--ink);
+  background: var(--panel);
+  border: none;
+  padding: 0;
+  width: min(1000px, 95vw);
+  max-width: none;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px;
+  box-shadow: 0 30px 120px #0d073871;
+  scrollbar-width: thin;
+}
+.tutorial[open] {
+  animation: rise 0.38s ease-out;
+}
+.tutorial::backdrop {
+  background: rgba(13, 13, 41, 0.54);
+  backdrop-filter: blur(12px);
+}
+.tutorial h2 {
+  outline: none;
+  font-size: clamp(1.9rem, 3vw, 2.45rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.guidetop,
+.guidetop span,
+.guideactions,
+.guidefocus,
+.secretword,
+.guideflow,
+.guideflow span,
+.hintchoices,
+.trialchat > div,
+.livehint,
+.guideprogress,
+.moderef article {
+  display: flex;
+  align-items: center;
+}
+.guidetop {
+  padding: 15px 22px 15px 28px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.guidetop span {
+  gap: 9px;
+  font: 750 1.25rem Outfit;
+  letter-spacing: -0.03em;
+}
+.guidetop span svg,
+.guideflow svg {
+  color: var(--brand);
+}
+.guidetop button {
+  padding: 9px 12px;
+  gap: 6px;
+  font-size: 0.83rem;
+}
+.allmodes {
+  margin-left: auto;
+  background: var(--subtle);
+}
+.quitguide {
+  color: var(--muted);
+}
+.livehint,
+.tutorial [role="alert"] {
+  gap: 8px;
+  justify-content: center;
+  padding: 9px;
+  background: var(--subtle);
+  font-weight: 680;
+  font-size: 0.83rem;
+  text-align: center;
+}
+.guidegrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 538px;
+}
+.guidescene {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 27px;
+  background:
+    radial-gradient(ellipse at 4% 0%, #6e70fc32, transparent 70%),
+    radial-gradient(ellipse at 90% 100%, #f98bfc2b, transparent 70%),
+    var(--subtle);
+}
+.trainingtable {
+  width: 100%;
+  max-width: 451px;
+  --radius: 55px;
+  --chip: 44px;
+  --gap: 9%;
+  margin: 0 0 6px;
+}
+.trainingtable .felt {
+  padding: 27px 5%;
+}
+.trainingtable .bench .dealt {
+  max-width: 40%;
+}
+.trainingtable .bench .cluecard {
+  padding: 20px 8px 12px;
+  min-height: 155px;
+  font-size: 1.1rem;
+}
+.trainingtable .bench .matchphoto {
+  width: 54px;
+}
+.trainingtable .bench .hint {
+  min-height: 28px;
+}
+.trainingtable .cluebubble {
+  font-size: 0.84rem;
+  padding: 7px 10px;
+  min-width: 34px;
+}
+.trainingtable .seatindex {
+  font-size: 0.82rem;
+  left: 9px;
+  top: 8px;
+}
+.showcamp {
+  font-size: 0.85rem;
+}
+.guidelesson {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  padding: 34px clamp(26px, 3vw, 44px);
+  min-width: 0;
+}
+.guideprogress {
+  gap: 5px;
+}
+.guideprogress i {
+  background: var(--line);
+  border-radius: 12px;
+  height: 5px;
+  flex: 1;
+}
+.guideprogress .filled {
+  background: var(--brand);
+}
+.guidetext {
+  animation: rise 0.35s backwards;
+  overflow-wrap: anywhere;
+}
+.guidekicker {
+  font-size: 0.8rem;
+  color: var(--brand);
+  font-weight: 780;
+  margin: 0 0 11px;
+}
+.tutorial p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+  margin: 16px 0 0;
+}
+.tutorial small {
+  display: block;
+  margin-top: 11px;
+  line-height: 1.5;
+  font-size: 0.82rem;
+}
+.guideflow {
+  gap: 12px;
+  justify-content: space-evenly;
+  border-radius: 17px;
+  background: var(--subtle);
+  padding: 16px 11px;
+  margin-top: 22px;
+}
+.guideflow > svg {
+  color: var(--muted);
+  width: 14px;
+}
+.guideflow span {
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 670;
+  font-size: 0.8rem;
+}
+.guideactions {
+  margin-top: auto;
+  gap: 9px;
+}
+.guideactions button,
+.moderef .guidenext {
+  min-height: 50px;
+  border-radius: 14px;
+}
+.guideprev {
+  border: 1px solid var(--line);
+}
+.guidenext {
+  flex: 1;
+  background: var(--ink);
+  color: var(--inverted);
+  font: 630 1.04rem Outfit;
+}
+.guidenext:hover:not(:disabled) {
+  background: #174ffe;
+  color: white;
+  transform: translateY(-1px);
+}
+.guidenext:disabled {
+  opacity: 0.4;
+}
+.guidefocus,
+.secretword {
+  padding: 14px;
+  border-radius: 14px;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 8%, var(--panel));
+  gap: 9px;
+  font-weight: 710;
+  font-size: 0.88rem;
+  margin-top: 16px;
+}
+.guidefocus svg {
+  flex: none;
+}
+.secretword b {
+  margin-left: auto;
+  font: 730 1.5rem Outfit;
+}
+.hintchoices {
+  margin: 17px 0 14px;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.hintchoices button,
+.camppicker button {
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  font-size: 0.9rem;
+}
+.hintchoices button[aria-pressed="true"],
+.camppicker button[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 7%, var(--panel));
+  color: var(--brand);
+  opacity: 1;
+}
+.guidefeedback {
+  font-weight: 620;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  animation: rise 0.27s;
+}
+.trialchat {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-top: 14px;
+  font-size: 0.86rem;
+}
+.trialchat > div {
+  align-items: flex-start;
+  gap: 11px;
+  animation: rise 0.4s;
+}
+.trialchat > div + div {
+  margin-top: 14px;
+}
+.trialchat b {
+  display: block;
+  margin-bottom: 3px;
+}
+.trialchat .photo {
+  width: 35px;
+  height: 35px;
+}
+.trialchat form {
+  margin: 6px 0 0;
+}
+.trialchat .sample {
+  padding: 8px 3px;
+  color: var(--brand);
+  font-size: 0.81rem;
+  margin-top: 5px;
+  text-align: left;
+}
+.camppicker,
+.moderef > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 17px;
+}
+.camppicker button {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.camppicker i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #2755ff;
+}
+.camppicker button:nth-child(2) i {
+  background: #ff3043;
+}
+.camppicker button:nth-child(3) i {
+  background: #9800ff;
+}
+.camppicker button:nth-child(4) i {
+  background: #ff3692;
+}
+.moderef {
+  padding: 28px;
+}
+.moderef article {
+  padding: 13px 16px;
+  gap: 14px;
+  border-radius: 14px;
+  background: var(--subtle);
+  font-size: 0.86rem;
+}
+.moderef article i {
+  background: var(--card);
+  width: 22px;
+  height: 33px;
+  border-radius: 5px;
+  transform: rotate(-10deg);
+  flex: none;
+}
+.moderef b {
+  display: block;
+  font: 700 1.11rem Outfit;
+  margin-bottom: 3px;
+}
+.moderef .guidenext {
+  margin-top: 18px;
+}
+@media (max-width: 880px) {
+  .guidetop {
+    padding: 12px 16px;
+  }
+  .guidescene {
+    padding: 13px;
+  }
+  .guidelesson {
+    padding: 22px;
+    gap: 17px;
+  }
+  .trainingtable {
+    --radius: 40px;
+    --gap: 6%;
+  }
+  .trainingtable .bench .dealt {
+    max-width: 43%;
+  }
+  .trainingtable .bench .cluecard {
+    font-size: 0.97rem;
+    min-height: 140px;
+  }
+  .trainingtable .bench .matchphoto {
+    width: 46px;
+  }
+  .tutorial p {
+    font-size: 0.89rem;
+    margin-top: 12px;
+  }
+  .hintchoices button,
+  .camppicker button {
+    padding: 10px;
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 720px) {
+  .tutorial {
+    width: min(490px, 96vw);
+    border-radius: 19px;
+    max-height: 96dvh;
+  }
+  .guidetop {
+    padding: 8px 12px;
+    gap: 5px;
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    z-index: 5;
+  }
+  .guidetop span {
+    font-size: 1.04rem;
+    gap: 5px;
+  }
+  .guidetop button {
+    font-size: 0.76rem;
+    padding: 8px;
+  }
+  .guidegrid {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .guidescene {
+    padding: 12px 10px 14px;
+  }
+  .trainingtable {
+    --gap: 6px;
+    --chip: 24px;
+    --radius: 28px;
+    --rim: 5px;
+    width: 100%;
+    margin: 0;
+  }
+  .trainingtable .felt {
+    padding: 12px;
+  }
+  .trainingtable .felt:after {
+    inset: 5px;
+  }
+  .trainingtable .rail {
+    height: 31px;
+  }
+  .trainingtable .bench {
+    gap: 13px;
+  }
+  .trainingtable .bench .dealt {
+    max-width: 44%;
+    rotate: none !important;
+    translate: none !important;
+  }
+  .trainingtable .bench .cluecard {
+    display: grid;
+    grid-template-columns: 31px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 2px 5px;
+    padding: 8px 6px;
+    min-height: 65px;
+    font-size: 0.86rem;
+    border-radius: 11px;
+    text-align: center;
+    justify-items: center;
+  }
+  .trainingtable .bench .matchphoto {
+    grid-row: 1/3;
+    width: 31px;
+    border-width: 2px;
+  }
+  .trainingtable .bench .seatindex,
+  .trainingtable .pickable:after {
+    display: none;
+  }
+  .trainingtable .bench .hint {
+    min-height: 0;
+  }
+  .trainingtable .bench .cluebubble {
+    font-size: 0.7rem;
+    padding: 4px 5px;
+    min-width: 20px;
+    border-radius: 8px;
+  }
+  .trainingtable .bench .cluebubble:before {
+    display: none;
+  }
+  .trainingtable .showcamp {
+    grid-column: 1/-1;
+    font-size: 0.74rem;
+  }
+  .trainingtable .tickseal {
+    top: -6px;
+    left: -5px;
+    width: 21px;
+    height: 21px;
+  }
+  .guidelesson {
+    padding: 16px 19px 18px;
+    gap: 13px;
+  }
+  .guidekicker {
+    margin-bottom: 6px;
+    font-size: 0.74rem;
+  }
+  .tutorial h2 {
+    font-size: 1.64rem;
+  }
+  .tutorial p,
+  .tutorial .guidefeedback {
+    font-size: 0.86rem;
+    line-height: 1.49;
+    margin-top: 10px;
+  }
+  .guideflow,
+  .guidefocus,
+  .secretword {
+    margin-top: 11px;
+    padding: 10px;
+  }
+  .trialchat {
+    padding: 10px;
+    font-size: 0.8rem;
+    margin-top: 10px;
+  }
+  .guideactions button {
+    min-height: 44px;
+  }
+  .hintchoices,
+  .camppicker {
+    margin: 10px 0;
+  }
+  .moderef {
+    padding: 19px;
+  }
+  .moderef > div {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 355px) {
+  .allmodes svg,
+  .guidetop span svg {
+    display: none;
+  }
+  .trainingtable .bench .cluecard {
+    grid-template-columns: 21px minmax(0, 1fr);
+    padding: 7px 3px;
+  }
+  .trainingtable .bench .matchphoto {
+    width: 23px;
+  }
+  .trainingtable .bench .cluebubble {
+    font-size: 0.64rem;
+  }
+  .hintchoices button,
+  .camppicker button {
+    padding: 7px 6px;
+    font-size: 0.76rem;
+  }
+}
+.trainingtable .dealt.flipmine {
+  animation: guideflip 0.54s ease-out both;
+}
+@keyframes guideflip {
+  from {
+    transform: perspective(690px) rotateY(110deg) scale(0.86);
+  }
+  to {
+    transform: perspective(690px) rotateY(0deg);
+  }
+}

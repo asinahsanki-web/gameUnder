@@ -201,3 +201,26 @@ test("Les indices anonymes restent séparés des avis signés", () => {
   assert.ok(v.clues.every((e) => e.id === null));
   assert.equal(v.discussion[0].id, "a");
 });
+test("Le tutoriel est privé, sans participation à la table ni message public", () => {
+  const s = prepare();
+  let t = s.until - 1;
+  const original = structuredClone(s);
+  assert.equal(view(s, "late", t).tutorialPending, true);
+  act(s, "late", { type: "tutorialSeen" }, t);
+  act(s, "late", { type: "tutorialSeen" }, t);
+  assert.equal(view(s, "late", t).tutorialPending, false);
+  assert.equal(view(s, "observer", t).tutorialPending, true);
+  assert.equal("tutorialPending" in view(s, "observer", t).users.late, false);
+  assert.deepEqual(s.users.late, {
+    ...original.users.late,
+    seen: t,
+    tutorialPending: false,
+  });
+  s.users.late = original.users.late;
+  assert.deepEqual(s, original);
+});
+test("Un profil antérieur au tutoriel ne reçoit pas la présentation automatiquement", () => {
+  const s = base();
+  delete s.users.a.tutorialPending;
+  assert.equal(view(s, "a", 100).tutorialPending, false);
+});

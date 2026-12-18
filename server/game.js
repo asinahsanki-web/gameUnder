@@ -216,6 +216,7 @@ export function player(name, i = 0, now = Date.now()) {
     x,
     y,
     portrait: -1,
+    tutorialPending: true,
     skin: i % 8,
     hat: i % 8,
     ready: false,
@@ -601,6 +602,10 @@ export function act(s, id, { type, value: v }, t) {
     round = s.round,
     entry = { id, round, phase, at: t };
   if (type === "sync") return;
+  if (type === "tutorialSeen") {
+    p.tutorialPending = false;
+    return;
+  }
   if (type === "profile") {
     need(!a);
     let name = clean(v.name, 16);
@@ -841,7 +846,7 @@ export function view(s, id, t) {
     ids(s)
       .filter((i) => s.roles[i] || t - s.users[i].seen < 45000)
       .map((i) => {
-        let { friends, ...p } = s.users[i];
+        let { friends, tutorialPending, ...p } = s.users[i];
         return [
           i,
           {
@@ -867,6 +872,7 @@ export function view(s, id, t) {
   }
   return {
     phase: s.phase,
+    tutorialPending: s.users[id]?.tutorialPending === true,
     users,
     order: s.order,
     round: s.round,

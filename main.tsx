@@ -29,6 +29,7 @@ import "./style.css";
 import "./match.css";
 import { Match, Confetti } from "./match";
 import { Intro, Reminder } from "./intro";
+import { Tutorial } from "./tutorial";
 import { Logo, Photo, Editor } from "./profile";
 import { Camera, Pencil, MessageCircleMore, CircleCheck } from "lucide-react";
 import {
@@ -379,34 +380,33 @@ function App() {
     if (phase !== "hall" && online && !secs && s) send("sync");
   }, [phase, secs]);
   effect(() => {
-    open("");
+    open((current) => (current === "rules" && !game ? current : ""));
     if (phase && phase !== "hall") chime(phase === "vote" ? 950 : 490);
     if (phase === "roulette") {
       note("");
     }
   }, [phase, s?.retry]);
-  effect(() => {
-    if (
-      online &&
-      p &&
-      phase === "hall" &&
-      p.name === "Joueur " + id.slice(0, 5) &&
-      !sessionStorage.getItem("welcome")
-    ) {
-      sessionStorage.setItem("welcome", "1");
-      closet();
-    }
-  }, [id]);
+  const firstVisit = !!s?.tutorialPending && !game;
+  const showGuide = firstVisit || modal === "rules";
+  async function finishGuide() {
+    if (firstVisit && !(await send("tutorialSeen"))) return false;
+    open(
+      firstVisit && online && p.name === "Joueur " + id.slice(0, 5)
+        ? "closet"
+        : "",
+    );
+    return true;
+  }
   effect(() => {
     if (s?.turn === id && id) chime(850);
   }, [s?.turn]);
   effect(() => {
     const key = (e) => {
-      if (e.key === "Escape") open("");
+      if (e.key === "Escape" && !showGuide) open("");
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [p, game, modal]);
+  }, [p, game, modal, showGuide]);
   function theme() {
     localStorage.theme = night ? "day" : "night";
     dark(!night);
@@ -486,44 +486,6 @@ function App() {
   const scoreboard = s.directory || ids.map((i) => ({ ...s.users[i], id: i }));
   function panel() {
     switch (modal) {
-      case "rules":
-        return (
-          <>
-            <p>
-              <b>1. Rassemblez-vous.</b> À partir de trois joueurs, la partie
-              commence quand tous les inscrits sont prêts. Le mode est tiré au
-              sort.
-            </p>
-            <p>
-              <b>2. Décris ton mot</b> à ton tour, sans le citer. Les Échos ont
-              le même mot, les Mirages en ont un autre. Les Anomalies ont leur
-              propre objectif. Les Empreintes créent des liens secrets.
-            </p>
-            <p>
-              <b>3. Convaincs les autres.</b> Tu as un seul message de
-              discussion par manche, une fois tous les indices posés sur les
-              cartes. Vote avant la fin du chrono. En cas d’égalité, un second
-              vote départage les suspects, puis le hasard tranche.
-            </p>
-            <p>
-              <b>4. Survis !</b> Les Échos gagnent en éliminant les Mirages. Les
-              Mirages gagnent à parité. Un Fantôme éliminé peut gagner en
-              devinant le mot. Le Bouffon veut être éliminé.
-            </p>
-            <p>
-              Dans le hall, clique sur ta carte pour choisir ta photo et ton
-              pseudo. Les autres cartes donnent accès aux profils.
-            </p>
-            <details>
-              <summary>Les modes de jeu</summary>
-              {Object.entries(modes).map(([k, v]) => (
-                <p key={k}>
-                  <b>{k}</b> · {v}
-                </p>
-              ))}
-            </details>
-          </>
-        );
       case "list":
         return (
           <>
@@ -1233,24 +1195,40 @@ function App() {
       ) : (
         <div className="center playing">{gameUI()}</div>
       )}
-      {modal && (
-        <div className="center modal" onClick={() => open("")}>
-          <section
-            role="dialog"
-            aria-label={
-              modal === "chat" && game ? "Spectateurs" : labels[modal]
-            }
-            aria-modal="true"
-            className="sheet panel"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <header>
-              {modal === "chat" && game ? "Spectateurs" : labels[modal]}
-              <Icon cls="flat" title="Fermer" icon={X} click={() => open("")} />
-            </header>
-            <div className="panelbody">{panel()}</div>
-          </section>
-        </div>
+      {showGuide ? (
+        <Tutorial
+          user={p}
+          key={id}
+          first={firstVisit}
+          finish={finishGuide}
+          live={!!game}
+          chime={chime}
+        />
+      ) : (
+        modal && (
+          <div className="center modal" onClick={() => open("")}>
+            <section
+              role="dialog"
+              aria-label={
+                modal === "chat" && game ? "Spectateurs" : labels[modal]
+              }
+              aria-modal="true"
+              className="sheet panel"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <header>
+                {modal === "chat" && game ? "Spectateurs" : labels[modal]}
+                <Icon
+                  cls="flat"
+                  title="Fermer"
+                  icon={X}
+                  click={() => open("")}
+                />
+              </header>
+              <div className="panelbody">{panel()}</div>
+            </section>
+          </div>
+        )
       )}
       {toast}
     </main>

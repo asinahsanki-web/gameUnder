@@ -37,3 +37,9 @@ La lecture dure 24 à 36 secondes selon le mode et la taille du groupe. L’acti
 Chacun pose un indice sur sa carte à son tour. Le panneau Discussion s’ouvre ensuite pour un seul message par joueur encore en lice, puis reste en lecture seule pendant le vote et le verdict. Le vote se fait sur une carte et demande une confirmation. Les spectateurs disposent de leur propre chat. Sur mobile, le panneau de discussion passe au-dessus des cartes pendant le débat.
 
 Le serveur distingue les actions `clue` et `debate` et contrôle les numéros de partie et de manche. Déployer la fonction et le client de la même version ensemble. Les animations suivent la préférence de réduction des mouvements du navigateur.
+
+## Tutoriel et plateau
+
+À sa première inscription, chaque membre découvre une mini-manche privée avant de personnaliser son profil. Les exercices ne publient rien dans la partie. Terminer ou passer le tutoriel enregistre ce choix sur le compte. Les profils plus anciens peuvent le lancer depuis **Règles**. La version d’entraînement enregistre le choix dans le navigateur.
+
+La table de jeu regroupe les cartes en deux rangées pour les petits groupes et ajoute des rangées pour les parties plus nombreuses. Le jeton central indique la phase. Le hall conserve sa disposition habituelle.

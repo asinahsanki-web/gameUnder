@@ -166,14 +166,7 @@
   font-weight: 750;
   margin-bottom: 6px;
 }
-.cluecards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
-}
-.cluecards.crowded {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
+
 .dealt {
   animation: deal 0.5s cubic-bezier(0.18, 0.84, 0.3, 1) backwards;
   min-width: 0;
@@ -661,9 +654,7 @@
     padding: 0;
     background: none;
   }
-  .cluecards {
-    gap: 12px;
-  }
+
   .cluecard {
     padding: 14px 8px;
   }
@@ -675,9 +666,6 @@
   }
   .lives {
     left: auto;
-  }
-  .cluecards.crowded {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 800px) {
@@ -759,9 +747,7 @@
     font-size: 1.05rem;
     gap: 7px;
   }
-  .cluecards {
-    gap: 11px;
-  }
+
   .hint {
     font-size: 0.81rem;
     min-height: 28px;
@@ -832,9 +818,7 @@
   .hint .pending {
     font-size: 0.76rem;
   }
-  .cluecards {
-    gap: 9px;
-  }
+
   .cluebubble {
     padding: 6px;
     max-width: 100%;
