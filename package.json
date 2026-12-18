@@ -1,0 +1,20 @@
+{
+  "name": "ekko",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "test": "node --test tests/*.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "lucide-react": "0.468.0",
+    "@fontsource/nunito": "5.2.5",
+    "@fontsource/fredoka": "5.2.5",
+    "@supabase/supabase-js": "2.95.3",
+    "vite": "7.3.1",
+    "typescript": "5.9.3"
+  }
+}

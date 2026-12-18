@@ -1,3 +1,27 @@
 # Ekko
 
-Jeu de bluff en 2D. Un mot, une description par personne et un seul message pour convaincre avant le vote.
+Jeu de bluff en français pour une communauté privée. Le hall accueille une seule partie à la fois, de 3 à 20 participants. Le mode Entraînement réunit une personne et cinq robots dans le navigateur. Les comptes et statistiques en ligne restent séparés.
+
+## Lancer le jeu
+
+Avec Node 22 ou 24, exécuter `npm ci`, `npm test`, puis `npm run dev`. Pour lancer une partie d’essai, cliquer sur **Prêt !**. Le bouton lune change l’ambiance. Cliquer sur le sol déplace le personnage. Le vêtement ouvre le choix du pseudo, des couleurs et des accessoires.
+
+L’adresse locale ouvre l’entraînement par défaut. Ajouter `?online` pour accéder à la communauté. Sur Netlify, le mode en ligne est sélectionné par défaut. Ajouter `?demo` pour essayer sans accès à la base commune.
+
+## Déploiement
+
+1. Importer le dépôt depuis GitHub dans Netlify et sélectionner main. Le fichier netlify.toml donne la commande de compilation et le dossier dist.
+2. Activer le fournisseur Google dans Supabase Auth avec un client OAuth Web. Copier dans Google Cloud l’URL de rappel fournie par Supabase. Renseigner l’identifiant et le secret du client dans Supabase uniquement.
+3. Dans Supabase Auth, régler Site URL sur l’origine HTTPS Netlify et autoriser la redirection du jeu vers cette origine avec le chemin /?online. Tester la connexion avec le compte administrateur avant l’ouverture.
+4. Avec le compte Google autorisé, choisir **Déjà inscrit · Google**, puis **Réglages > Administration**. Définir le code d’accès initial et le transmettre en privé. Sa rotation ne révoque pas les inscriptions existantes.
+5. Essayer avec trois comptes distincts et un spectateur. Les joueurs rejoignent la file avant de se déclarer prêts. Un joueur qui reste dans le hall ne bloque pas le départ.
+
+## Architecture
+
+React et TypeScript pour le client, Canvas 2D et sprites SVG pour l’île. Le client n’utilise que la clé publiable. La fonction Supabase ekko contrôle l’identité Google, les rôles, les pouvoirs, les phases, les votes et les récompenses. Le signal Realtime ne transporte qu’un numéro de révision.
+
+Les deux tables de server/setup.sql et la fonction server/index.ts avec server/game.js sont à déployer séparément du client. La fonction valide elle-même la session auprès de Supabase Auth. La seule action avant authentification est la validation du code de première inscription. Les secrets d’administration restent côté serveur. Pour un nouveau projet, définir owner_email en minuscules dans ekko_state, ligne 1, depuis la console privée, et remplacer les paramètres publics de session.ts.
+
+## Limites de cette version
+
+Le serveur garde la salle et les profils dans une ligne versionnée. Une interaction ou une synchronisation déclenche le passage des échéances. Les minuteurs reprennent à la reconnexion. Tester la charge avant d’élargir la communauté et prévoir une limitation de débit en amont. Les robots utilisent des indices préparés et des votes simulés. La banque de mots, les variantes de rôles et les récompenses sont une première série. La personnalisation avancée, les saisons et la modération détaillée restent à développer.

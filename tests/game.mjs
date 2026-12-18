@@ -1,0 +1,92 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { room, act, view, player, tick, modes } from "../server/game.js";
+const players = ["a", "b", "c", "d", "e", "f"];
+function base() {
+  const s = room();
+  for (let i of [...players, "observer", "late"]) s.users[i] = player(i);
+  return s;
+}
+function prepare(mode = "Classique") {
+  const s = base();
+  for (const m in modes) s.config[m] = m !== mode;
+  for (const i of players) act(s, i, { type: "status", value: "wait" }, 100);
+  for (const i of players) act(s, i, { type: "status", value: "ready" }, 101);
+  return s;
+}
+test("Aucun départ tant que le dernier inscrit est en attente", () => {
+  const s = base();
+  act(s, "observer", { type: "status", value: "watch" }, 1);
+  act(s, "d", { type: "status", value: "wait" }, 2);
+  for (let id of ["a", "b", "c"])
+    act(s, id, { type: "status", value: "ready" }, 3);
+  assert.equal(s.phase, "hall");
+  act(s, "d", { type: "status", value: "ready" }, 4);
+  assert.equal(s.order.length, 4);
+  assert.equal(s.phase, "roulette");
+  act(s, "late", { type: "status", value: "queue" }, 5);
+  for (let id of ["observer", "late"]) {
+    let v = view(s, id, 6);
+    assert.equal(v.mine, undefined);
+    assert.equal(v.pair, undefined);
+    assert.equal(v.roles, undefined);
+    assert.throws(() => act(s, id, { type: "say", value: "spoiler" }, 6));
+  }
+});
+test("Un seul message de débat et vote non modifiable", () => {
+  let s = prepare();
+  tick(s, s.until);
+  tick(s, s.until);
+  let t = s.until - 100;
+  assert.throws(() =>
+    act(
+      s,
+      players.find((i) => i !== s.turn),
+      { type: "say", value: "hey" },
+      t,
+    ),
+  );
+  assert.throws(() => act(s, s.turn, { type: "say", value: s.pair[0] }, t));
+  for (let i = 0; i < 6; i++)
+    act(s, s.turn, { type: "say", value: "Mon indice" }, t);
+  assert.equal(s.phase, "débat");
+  for (let id of players) {
+    act(s, id, { type: "say", value: "Mon avis" }, t);
+    assert.throws(() => act(s, id, { type: "say", value: "bis" }, t));
+  }
+  assert.equal(s.phase, "vote");
+  for (let i = 0; i < 6; i++) {
+    act(s, players[i], { type: "vote", value: players[(i + 1) % 6] }, t);
+    if (!i) assert.throws(() => act(s, "a", { type: "vote", value: "f" }, t));
+  }
+  assert.equal(s.retry, true);
+  assert.equal(s.until, t + 10000);
+  tick(s, s.until);
+  assert.equal(s.phase, "verdict");
+});
+test("Les conversations privées sont limitées aux partenaires", () => {
+  const s = prepare("Duo"),
+    [i, j] = players.filter((i) => s.roles[i].link),
+    other = players.find((k) => ![i, j].includes(k));
+  act(s, i, { type: "secret", value: "test" }, 200);
+  assert.equal(view(s, j, 202).private.length, 1);
+  assert.equal(view(s, other, 202).private.length, 0);
+  assert.throws(() => act(s, other, { type: "secret", value: "test" }, 200));
+  assert.throws(() =>
+    act(s, i, { type: "dm", value: { to: other, text: "non" } }, 300),
+  );
+});
+for (let mode in modes)
+  test(mode + " : partie avec délais expirés et retour au hall", () => {
+    for (let j = 0; j < 25; j++) {
+      let s = prepare(mode);
+      assert.equal(s.mode, mode);
+      for (let count = 0; count < 220 && s.phase !== "fin"; count++)
+        tick(s, s.until);
+      assert.equal(s.phase, "fin");
+      assert.ok(s.winner);
+      assert.equal(s.users.a.games, 1);
+      tick(s, s.until);
+      assert.equal(s.phase, "hall");
+    }
+  });
