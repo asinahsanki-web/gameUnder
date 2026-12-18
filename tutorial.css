@@ -38,8 +38,7 @@ body:has(.tutorial[open]) {
 .hintchoices,
 .trialchat > div,
 .livehint,
-.guideprogress,
-.moderef article {
+.guideprogress {
   display: flex;
   align-items: center;
 }
@@ -48,26 +47,8 @@ body:has(.tutorial[open]) {
   gap: 10px;
   border-bottom: 1px solid var(--line);
 }
-.guidetop span {
-  gap: 9px;
-  font: 750 1.25rem Outfit;
-  letter-spacing: -0.03em;
-}
-.guidetop span svg,
 .guideflow svg {
   color: var(--brand);
-}
-.guidetop button {
-  padding: 9px 12px;
-  gap: 6px;
-  font-size: 0.83rem;
-}
-.allmodes {
-  margin-left: auto;
-  background: var(--subtle);
-}
-.quitguide {
-  color: var(--muted);
 }
 .livehint,
 .tutorial [role="alert"] {
@@ -195,8 +176,7 @@ body:has(.tutorial[open]) {
   margin-top: auto;
   gap: 9px;
 }
-.guideactions button,
-.moderef .guidenext {
+.guideactions button {
   min-height: 50px;
   border-radius: 14px;
 }
@@ -292,8 +272,7 @@ body:has(.tutorial[open]) {
   margin-top: 5px;
   text-align: left;
 }
-.camppicker,
-.moderef > div {
+.camppicker {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
@@ -317,32 +296,6 @@ body:has(.tutorial[open]) {
 }
 .camppicker button:nth-child(4) i {
   background: #ff3692;
-}
-.moderef {
-  padding: 28px;
-}
-.moderef article {
-  padding: 13px 16px;
-  gap: 14px;
-  border-radius: 14px;
-  background: var(--subtle);
-  font-size: 0.86rem;
-}
-.moderef article i {
-  background: var(--card);
-  width: 22px;
-  height: 33px;
-  border-radius: 5px;
-  transform: rotate(-10deg);
-  flex: none;
-}
-.moderef b {
-  display: block;
-  font: 700 1.11rem Outfit;
-  margin-bottom: 3px;
-}
-.moderef .guidenext {
-  margin-top: 18px;
 }
 @media (max-width: 880px) {
   .guidetop {
@@ -393,10 +346,7 @@ body:has(.tutorial[open]) {
     background: var(--panel);
     z-index: 5;
   }
-  .guidetop span {
-    font-size: 1.04rem;
-    gap: 5px;
-  }
+
   .guidetop button {
     font-size: 0.76rem;
     padding: 8px;
@@ -512,18 +462,8 @@ body:has(.tutorial[open]) {
   .camppicker {
     margin: 10px 0;
   }
-  .moderef {
-    padding: 19px;
-  }
-  .moderef > div {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 355px) {
-  .allmodes svg,
-  .guidetop span svg {
-    display: none;
-  }
   .trainingtable .bench .cluecard {
     grid-template-columns: 21px minmax(0, 1fr);
     padding: 7px 3px;
@@ -549,5 +489,434 @@ body:has(.tutorial[open]) {
   }
   to {
     transform: perspective(690px) rotateY(0deg);
+  }
+}
+
+/* The tutorial, the role deck and the modes share one dialog. */
+.tutorial .guidetop {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--panel);
+  padding: 12px 18px;
+  gap: 7px;
+}
+.guidetop button {
+  min-height: 38px;
+  font: 680 1rem Outfit;
+  gap: 7px;
+  white-space: nowrap;
+}
+.guidetop button[aria-pressed="true"] {
+  background: linear-gradient(152deg, #406bff, #3834d9);
+  color: white;
+  box-shadow: 0 3px 0 #2624b7;
+}
+.guidetop .quitguide {
+  margin-left: auto;
+  color: var(--muted);
+  background: var(--subtle);
+  padding: 8px 10px;
+}
+.world .lookup {
+  color: var(--brand);
+  display: flex;
+  gap: 7px;
+  justify-content: flex-start;
+  font: 680 0.95rem Outfit;
+  padding: 9px 12px;
+  background: var(--subtle);
+  border-radius: 12px;
+  margin: 12px 0 0;
+}
+.world .lookup:hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.panel-powers .panelbody .lookup {
+  margin: 0 0 10px;
+}
+.reminder .lookup {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+}
+.fieldguide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+}
+.guidecard {
+  padding: 18px 26px 25px;
+  outline: none;
+  background:
+    radial-gradient(ellipse at 5% 4%, #8661ff26, transparent 66%),
+    radial-gradient(ellipse at 98% 85%, #14bfff21, transparent 63%),
+    var(--subtle);
+}
+.decknav,
+.when,
+.lessonhero,
+.tryout b,
+.cardindex h4,
+.cardindex button {
+  display: flex;
+  align-items: center;
+}
+.decknav {
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font: 680 1rem Outfit;
+}
+.decknav button {
+  background: var(--panel);
+  padding: 9px;
+  box-shadow: 0 3px var(--edge);
+  border-radius: 13px;
+}
+.decknav button:hover:not(:disabled) {
+  background: var(--panel);
+  transform: translateY(-2px);
+}
+.revealsheet {
+  background: var(--panel);
+  padding: 4px;
+  border-radius: 24px;
+  box-shadow:
+    0 4px 0 var(--edge),
+    0 14px 30px -10px #2e20893d;
+  animation: turnsheet 0.32s ease-out;
+}
+@keyframes turnsheet {
+  from {
+    transform: perspective(720px) rotateY(-22deg) translateY(6px);
+    opacity: 0.25;
+  }
+}
+.lessonhero,
+.cardindex button > span {
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--c), transparent 65%),
+    radial-gradient(ellipse at 0 100%, var(--d), transparent 60%),
+    linear-gradient(133deg, var(--a), var(--b));
+  color: white;
+}
+.lessonhero {
+  border-radius: 21px;
+  gap: 20px;
+  min-height: 127px;
+  padding: 18px 22px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-shadow: 0 2px 3px #07135940;
+}
+.lessonhero:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 205px;
+  height: 205px;
+  top: -48%;
+  right: -27%;
+  border-radius: 100%;
+  box-shadow:
+    0 0 0 2px #fff2,
+    0 0 0 19px #fff1,
+    0 0 0 41px #ffffff12,
+    0 0 0 63px #ffffff0a;
+}
+.lessoncoin {
+  position: relative;
+  flex: none;
+  width: 78px;
+  aspect-ratio: 1;
+  background: linear-gradient(165deg, #ffffff52, #ffffff12);
+  border: 2px solid #ffffffb8;
+  border-radius: 50%;
+  box-shadow:
+    0 5px 0 #03006435,
+    inset 0 2px 8px #fff6,
+    0 0 0 7px #ffffff1f;
+  display: grid;
+  place-items: center;
+  rotate: -9deg;
+}
+.lessoncoin:after,
+.lessoncoin:before {
+  content: "✦";
+  position: absolute;
+  font-size: 22px;
+  top: -9px;
+  right: -5px;
+}
+.lessoncoin:before {
+  top: auto;
+  right: auto;
+  bottom: 2px;
+  left: -7px;
+  font-size: 15px;
+}
+.lessoncoin svg {
+  filter: drop-shadow(0 3px 1px #0a057549);
+}
+.lessonhero strong {
+  display: block;
+  font: 650 0.85rem Outfit;
+  margin-bottom: 5px;
+}
+.tutorial .lessonhero h2 {
+  font: 830 clamp(1.6rem, 3.21vw, 2.32rem) / 1.02 Outfit;
+  letter-spacing: -0.038em;
+}
+.sheetcopy {
+  padding: 17px;
+}
+.tutorial .sheetcopy p {
+  font-size: 0.94rem;
+  font-weight: 560;
+  line-height: 1.48;
+  margin: 0;
+}
+.when {
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.53;
+  margin: 12px 0 17px;
+}
+.when svg,
+.tryout b {
+  color: var(--brand);
+}
+.when svg {
+  flex: none;
+  margin-top: 2px;
+}
+.tryout {
+  border-radius: 16px;
+  padding: 15px 16px 19px;
+  background: var(--subtle);
+}
+.tryout b {
+  font: 710 0.9rem Outfit;
+  gap: 7px;
+}
+.tutorial .tryout p {
+  font-size: 0.88rem;
+  margin: 8px 0 14px;
+  animation: rise 0.24s;
+}
+.tryout button {
+  font: 700 1rem Outfit;
+  min-height: 44px;
+  gap: 8px;
+  width: 100%;
+  line-height: 1.16;
+}
+.tryout .again {
+  color: var(--brand);
+  background: var(--panel);
+  box-shadow: 0 3px var(--edge);
+}
+.cardindex {
+  padding: 26px;
+}
+.cardindex h3 {
+  font: 800 1.64rem Outfit;
+  letter-spacing: -0.034em;
+  margin: 0;
+}
+.tutorial .cardindex p,
+.cardindex small {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 5px 0 0;
+}
+.cardindex small {
+  margin: 18px 0 0;
+}
+.cardindex h4 {
+  gap: 7px;
+  font: 720 1rem Outfit;
+  margin: 16px 0 8px;
+}
+.cardindex i {
+  background: var(--a);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.cardindex section > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.cardindex button {
+  position: relative;
+  background: var(--subtle);
+  border: 1.5px solid transparent;
+  gap: 7px;
+  justify-content: flex-start;
+  padding: 6px 5px;
+  text-align: left;
+  font: 650 0.88rem/1.05 Outfit;
+  letter-spacing: -0.025em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cardindex button > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 27px;
+  height: 31px;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 1px #fff6,
+    0 2px 2px #1c145833;
+  rotate: -4deg;
+}
+.cardindex button[aria-pressed="true"] {
+  border-color: var(--a);
+  background: color-mix(in srgb, var(--a) 11%, var(--panel));
+}
+.cardindex button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--a);
+}
+.cardindex button i {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  border: 1px solid var(--panel);
+  background: #10cb99;
+  width: 11px;
+  height: 11px;
+}
+@media (min-width: 721px) and (max-width: 965px) {
+  .guidecard,
+  .cardindex {
+    padding: 14px;
+  }
+  .cardindex section > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lessoncoin {
+    width: 56px;
+  }
+  .lessonhero {
+    gap: 13px;
+    padding: 15px;
+  }
+  .sheetcopy {
+    padding: 12px;
+  }
+}
+@media (max-width: 720px) {
+  .tutorial .guidetop {
+    padding: 8px;
+    gap: 3px;
+  }
+  .guidetop button {
+    font-size: 0.83rem;
+    padding: 7px 9px;
+    gap: 4px;
+  }
+  .guidetop .quitguide {
+    padding: 7px;
+  }
+  .guidetop .quitguide span {
+    font-size: 0.75rem;
+  }
+  .fieldguide {
+    display: block;
+  }
+  .guidecard {
+    padding: 10px 13px 18px;
+  }
+  .decknav {
+    margin-bottom: 10px;
+    font-size: 0.93rem;
+  }
+  .decknav button {
+    padding: 8px;
+  }
+  .lessonhero {
+    min-height: 94px;
+    gap: 15px;
+    padding: 14px 15px;
+  }
+  .lessoncoin {
+    width: 54px;
+  }
+  .lessoncoin svg {
+    width: 30px;
+  }
+  .lessonhero strong {
+    font-size: 0.74rem;
+  }
+  .tutorial .lessonhero h2 {
+    font-size: clamp(1.3rem, 6.35vw, 1.8rem);
+  }
+  .sheetcopy {
+    padding: 11px;
+  }
+  .tutorial .sheetcopy p {
+    font-size: 0.86rem;
+  }
+  .when {
+    font-size: 0.8rem;
+    margin: 9px 0 12px;
+  }
+  .tryout {
+    padding: 12px 12px 15px;
+  }
+  .tryout button {
+    font-size: 0.91rem;
+  }
+  .cardindex {
+    padding: 17px;
+  }
+  .cardindex h3 {
+    font-size: 1.36rem;
+  }
+  .cardindex section > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 465px) {
+  .guidetop button:not(.quitguide) svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .guidetop button {
+    padding: 7px 6px;
+    font-size: 0.78rem;
+  }
+  .guidetop .quitguide span {
+    display: none;
+  }
+  .cardindex {
+    padding: 14px 10px;
+  }
+  .cardindex button {
+    font-size: 0.83rem;
+  }
+}
+.powerphase {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink);
+  font: 675 0.89rem Outfit;
+}
+.cardindex button[aria-pressed="true"] > span {
+  box-shadow: 0 2px 0 #26194644;
+}
+@media (min-width: 966px) and (max-width: 1030px) {
+  .cardindex button {
+    font-size: 0.82rem;
+    gap: 4px;
   }
 }

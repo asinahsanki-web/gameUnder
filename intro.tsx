@@ -47,6 +47,7 @@ import { send } from "./session";
 import "./intro.css";
 
 const symbols = {
+  link: { Amoureux: Heart, Jumeaux: Users },
   mode: {
     Blitz: Zap,
     Picasso: Palette,
@@ -107,7 +108,7 @@ const actions = {
   mission: "Voir ma mission",
   word: "Révéler mon mot",
 };
-function iconFor(card) {
+export function iconFor(card) {
   return symbols[card.kind]?.[card.title] || fallback[card.kind];
 }
 function colorFor(card) {
@@ -294,7 +295,7 @@ export function Intro({ s, now, secs, name, chime, controls }) {
     </section>
   );
 }
-export function Reminder({ s, name }) {
+export function Reminder({ s, name, open }) {
   return (
     <div className="reminder">
       {cardsFor(s, name)
@@ -310,6 +311,19 @@ export function Reminder({ s, name }) {
                 <small>{c.label}</small>
                 <h3>{c.title}</h3>
                 <p>{c.body}</p>
+                {["mode", "role", "link"].includes(c.kind) && (
+                  <button
+                    className="lookup"
+                    onClick={() => open("rules-" + c.kind)}
+                  >
+                    <BookOpen size={15} />
+                    {c.kind === "mode"
+                      ? "Comprendre le mode"
+                      : c.kind === "role"
+                        ? "Comprendre mon rôle"
+                        : "Comprendre mon lien"}
+                  </button>
+                )}
               </div>
             </section>
           );

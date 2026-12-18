@@ -12,10 +12,15 @@ import {
   Trophy,
   Timer,
   Layers,
+  Dices,
+  RotateCcw,
+  WandSparkles,
+  ChevronRight,
 } from "lucide-react";
 import { Photo } from "./profile";
 import { Table } from "./table";
-import { modes } from "./server/game.js";
+import { families, variants } from "./guide";
+import { iconFor } from "./intro";
 import "./tutorial.css";
 
 const tutorialSteps = [
@@ -34,7 +39,7 @@ const players = [
   { name: "Luna", portrait: 5, hint: "Chenille" },
   { name: "Nino", portrait: 4, hint: "Ruche" },
 ];
-const powers = [
+const familyTips = [
   [
     "Échos",
     "Vous partagez un mot. Éliminez tous les Mirages pour gagner. Un Citoyen observe les indices. Un Détective peut aussi comparer deux mots une fois par partie.",
@@ -49,7 +54,7 @@ const powers = [
   ],
   [
     "Empreintes",
-    "Un lien secret peut s’ajouter à ton rôle. Les Amoureux peuvent se parler en privé. Si l’un tombe, l’autre aussi. S’ils restent seuls à la fin, ils gagnent ensemble.",
+    "Un lien secret peut s’ajouter à ton rôle. Les Amoureux peuvent se parler en privé. Si l’un tombe, l’autre aussi. S’ils restent seuls à la fin, ils gagnent ensemble. Les Jumeaux, eux, peuvent chacun envoyer un message par manche.",
   ],
 ];
 
@@ -133,7 +138,18 @@ function GuideBoard({ user, step, choice, setChoice, hint, camp, locked }) {
   );
 }
 
-export function Tutorial({ user, first, finish, live, chime }) {
+export function Tutorial({
+  user,
+  first,
+  finish,
+  live,
+  chime,
+  startPage,
+  initialLink,
+  currentMode,
+  currentRole,
+  currentLink,
+}) {
   const box = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0),
     [choice, setChoice] = useState(0),
@@ -141,10 +157,12 @@ export function Tutorial({ user, first, finish, live, chime }) {
     [hint, setHint] = useState(""),
     [message, write] = useState(""),
     [published, publish] = useState(false),
-    [camp, describe] = useState(2),
+    [camp, describe] = useState(0),
     [saving, save] = useState(false),
     [failed, retry] = useState(false),
-    [reference, showRef] = useState(false);
+    [reference, showRef] = useState(startPage),
+    [roleName, chooseRole] = useState(initialLink ? currentLink : currentRole),
+    [modeName, chooseMode] = useState(currentMode);
   const [, label, title, action] = tutorialSteps[step],
     end = step === tutorialSteps.length - 1;
   const blocked =
@@ -379,11 +397,12 @@ export function Tutorial({ user, first, finish, live, chime }) {
         return (
           <>
             <p>
-              Explore les quatre familles. Si ton rôle te donne une capacité,
-              utilise le bouton <b>Pouvoirs</b> pendant la manche.
+              Explore les quatre familles. Si ton rôle te donne un pouvoir,
+              ouvre <b>Pouvoirs</b> pour l’utiliser une fois par partie. Tu peux
+              essayer un exemple ici.
             </p>
             <div className="camppicker">
-              {powers.map(([name], i) => (
+              {familyTips.map(([name], i) => (
                 <button
                   key={name}
                   aria-pressed={camp === i}
@@ -395,12 +414,19 @@ export function Tutorial({ user, first, finish, live, chime }) {
               ))}
             </div>
             <p className="guidefeedback" key={camp}>
-              {powers[camp][1]}
+              {familyTips[camp][1]}
             </p>
-            <small>
-              Seuls certains rôles et liens autorisent des échanges privés
-              pendant la partie.
-            </small>
+            <button
+              className="lookup"
+              onClick={() => {
+                chooseRole(families[camp].entries[0].name);
+                showRef(1);
+              }}
+            >
+              <Layers size={18} />
+              Explorer les {familyTips[camp][0]}
+              <ChevronRight size={16} />
+            </button>
           </>
         );
       case 7:
@@ -421,6 +447,11 @@ export function Tutorial({ user, first, finish, live, chime }) {
               Retrouve ton mot et ton rôle dans <b>Mes cartes</b> en partie. Le
               bouton <b>Règles</b> te permet de rejouer ce tuto.
             </p>
+            <button className="lookup" onClick={() => showRef(2)}>
+              <Dices size={18} />
+              Découvrir les 17 modes
+              <ChevronRight size={16} />
+            </button>
           </>
         );
     }
@@ -429,30 +460,40 @@ export function Tutorial({ user, first, finish, live, chime }) {
     <dialog
       ref={box}
       className="tutorial"
-      aria-label="Tutoriel d’Ekko"
+      aria-label="Règles d’Ekko"
       onCancel={(e) => {
         e.preventDefault();
-        if (reference) showRef(false);
+        if (reference && !startPage) showRef(0);
         else close();
       }}
     >
-      <div className="guidetop">
-        <span>
-          <Sparkles size={18} />
-          Tuto Ekko
-        </span>
-        <button className="allmodes" onClick={() => showRef(!reference)}>
-          <Layers size={16} />
-          {reference ? "Retour au tuto" : "Les modes"}
-        </button>
+      <div
+        role="navigation"
+        aria-label="Sections des règles"
+        className="guidetop"
+      >
+        {[
+          [0, "Tuto", Sparkles],
+          [1, "Rôles et pouvoirs", Layers],
+          [2, "Modes", Dices],
+        ].map(([key, text, Glyph]: any) => (
+          <button
+            key={key}
+            aria-pressed={reference === key}
+            onClick={() => showRef(key)}
+          >
+            <Glyph size={17} />
+            {text}
+          </button>
+        ))}
         <button
           className="quitguide"
           disabled={saving}
           onClick={close}
-          aria-label={first ? "Passer le tuto" : "Fermer le tuto"}
+          aria-label={first ? "Passer le tuto" : "Fermer les règles"}
         >
-          {first ? "Passer" : ""}
-          <X size={18} />
+          {first && <span>Passer</span>}
+          <X size={19} />
         </button>
       </div>
       {live && (
@@ -467,28 +508,16 @@ export function Tutorial({ user, first, finish, live, chime }) {
         </p>
       )}
       {reference ? (
-        <section className="moderef">
-          <h2 tabIndex={-1}>Les modes de jeu</h2>
-          <p>
-            Le mode est tiré au sort au début de chaque partie. Sa règle
-            s’applique à toute la table.
-          </p>
-          <div>
-            {Object.entries(modes).map(([k, v], i) => (
-              <article key={k}>
-                <i className={"c" + (i % 6)} />
-                <span>
-                  <b>{k}</b>
-                  {v}
-                </span>
-              </article>
-            ))}
-          </div>
-          <button className="guidenext" onClick={() => showRef(false)}>
-            <ArrowLeft size={17} />
-            Retour au tuto
-          </button>
-        </section>
+        <Handbook
+          key={reference}
+          isMode={reference === 2}
+          selected={reference === 2 ? modeName : roleName}
+          select={reference === 2 ? chooseMode : chooseRole}
+          currentMode={currentMode}
+          currentRole={currentRole}
+          currentLink={currentLink}
+          chime={chime}
+        />
       ) : (
         <div className="guidegrid">
           <div className="guidescene">
@@ -552,5 +581,172 @@ export function Tutorial({ user, first, finish, live, chime }) {
         </div>
       )}
     </dialog>
+  );
+}
+function Handbook({
+  isMode,
+  selected,
+  select,
+  currentMode,
+  currentRole,
+  currentLink,
+  chime,
+}) {
+  const groups = isMode ? variants : families;
+  const cards = groups.flatMap((group) =>
+    group.entries.map((entry) => ({
+      ...entry,
+      group: group.name,
+      shade: group.shade,
+    })),
+  );
+  const index = Math.max(
+    0,
+    cards.findIndex((c) => c.name === selected),
+  );
+  const card = cards[index];
+  const [reveal, flip] = useState(false);
+  const detail = useRef<HTMLElement>(null);
+
+  const symbol = (title) =>
+    iconFor({
+      kind: isMode
+        ? "mode"
+        : ["Amoureux", "Jumeaux"].includes(title)
+          ? "link"
+          : "role",
+      title,
+    });
+  const Icon = symbol(card.name);
+  function pick(name) {
+    select(name);
+    flip(false);
+    chime(590);
+    const dialog = detail.current?.closest("dialog");
+    if (dialog) dialog.scrollTop = 0;
+    if (window.matchMedia("(max-width:720px)").matches)
+      detail.current?.focus({ preventScroll: true });
+  }
+  const mine = [currentRole, currentLink, currentMode];
+  const navigate = (diff) =>
+    pick(cards[(index + diff + cards.length) % cards.length].name);
+  return (
+    <div className="fieldguide">
+      <section
+        className="guidecard"
+        ref={detail}
+        tabIndex={-1}
+        aria-label="Fiche détaillée"
+      >
+        <div className="decknav">
+          <button onClick={() => navigate(-1)} aria-label="Fiche précédente">
+            <ArrowLeft size={19} />
+          </button>
+          <b>
+            {isMode ? "Mode de jeu" : "Fiche"} · {index + 1} / {cards.length}
+          </b>
+          <button onClick={() => navigate(1)} aria-label="Fiche suivante">
+            <ArrowRight size={19} />
+          </button>
+        </div>
+        <div key={card.name} className="revealsheet" aria-live="polite">
+          <div className={"lessonhero shade-" + card.shade}>
+            <div className="lessoncoin" aria-hidden="true">
+              <Icon size={39} />
+            </div>
+            <div>
+              <strong>
+                {card.group}
+                {mine.includes(card.name) ? " · En jeu" : ""}
+              </strong>
+              <h2 tabIndex={-1}>{card.name}</h2>
+            </div>
+          </div>
+          <div className="sheetcopy">
+            <p>{card.body}</p>
+            <div className="when">
+              <Timer size={17} />
+              <div>
+                {card.active && (
+                  <b className="powerphase">
+                    {card.name === "Juge"
+                      ? "Pouvoir · Vote uniquement"
+                      : "Pouvoir · Indices, discussion ou vote"}
+                  </b>
+                )}
+                {card.timing}
+              </div>
+            </div>
+            <div className="tryout">
+              <b>
+                <WandSparkles size={16} />{" "}
+                {reveal ? "Résultat de l’exemple" : "À toi d’essayer"}
+              </b>
+              <p key={String(reveal)}>{reveal ? card.result : card.scene}</p>
+              <button
+                className={reveal ? "again" : "guidenext"}
+                onClick={() => {
+                  flip(!reveal);
+                  chime(reveal ? 420 : 810);
+                }}
+              >
+                {reveal ? (
+                  <>
+                    <RotateCcw size={16} />
+                    Rejouer l’exemple
+                  </>
+                ) : (
+                  <>
+                    {card.action}
+                    <ArrowRight size={17} />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="cardindex">
+        <h3>{isMode ? "Les 17 modes" : "Les quatre familles"}</h3>
+        <p>
+          {isMode
+            ? "Le jeu tire le mode au sort pour toute la table. Explore ses règles ici."
+            : "Les Échos et les Mirages s’affrontent. Les Anomalies jouent en solo. Une Empreinte ajoute un lien à ton rôle."}
+        </p>
+        {groups.map((g) => (
+          <section key={g.name} className={"shade-" + g.shade}>
+            <h4>
+              <i />
+              {g.name}
+            </h4>
+            <div>
+              {g.entries.map((c) => {
+                const Mini = symbol(c.name);
+                return (
+                  <button
+                    key={c.name}
+                    aria-pressed={c.name === card.name}
+                    onClick={() => pick(c.name)}
+                  >
+                    <span>
+                      <Mini size={18} />
+                    </span>
+                    {c.name}
+                    {mine.includes(c.name) && (
+                      <i title="En jeu" aria-label="En jeu" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+        <small>
+          {isMode
+            ? "Infection, Inversé, Duo et Trahison demandent au moins 6 joueurs."
+            : "Utilise le bouton Pouvoirs pour activer ta capacité une fois par partie, contacter ton partenaire ou lire tes messages privés."}
+        </small>
+      </div>
+    </div>
   );
 }

@@ -42,6 +42,7 @@ import {
 } from "./session";
 import { modes } from "./server/game.js";
 import { GameHUD, Sky, Shortcuts, Token, Ranking, Missions } from "./arcade";
+import { activePowers as powers } from "./guide";
 import "./arcade.css";
 const reactions = [
   "🤨",
@@ -74,17 +75,6 @@ const labels = {
   dm: "Message privé",
   vote: "Confirmer le vote",
 };
-const powers = [
-  "Détective",
-  "Caméléon",
-  "Gardien",
-  "Juge",
-  "Espion",
-  "Saboteur",
-  "Mentaliste",
-  "Médium",
-  "Messager",
-];
 let audio;
 function chime(freq = 600) {
   if (localStorage.muted === "1") return;
@@ -385,12 +375,19 @@ function App() {
     open((current) => (current === "rules" && !game ? current : ""));
     if (phase && phase !== "hall") chime(phase === "vote" ? 950 : 490);
     if (phase === "roulette") {
+      first("");
+      second("");
       note("");
     }
   }, [phase, s?.retry]);
   const firstVisit = !!s?.tutorialPending && !game;
-  const showGuide = firstVisit || modal === "rules";
+  const showGuide =
+    firstVisit || modal === "rules" || modal.startsWith("rules-");
   async function finishGuide() {
+    if (!firstVisit && game && modal.startsWith("rules-")) {
+      open(modal === "rules-power" ? "powers" : "reminder");
+      return true;
+    }
     if (firstVisit && !(await send("tutorialSeen"))) return false;
     open(
       firstVisit && online && p.name === "Joueur " + id.slice(0, 5)
@@ -632,7 +629,7 @@ function App() {
           </div>
         );
       case "reminder":
-        return <Reminder s={s} name={name} />;
+        return <Reminder s={s} name={name} open={open} />;
       case "book":
         return (
           <>
@@ -702,6 +699,12 @@ function App() {
               <h3>
                 {mine.role} {mine.mark && "· " + mine.mark}
               </h3>
+              {powers.includes(mine.role) && (
+                <button className="lookup" onClick={() => open("rules-power")}>
+                  <BookOpen size={16} />
+                  Comment utiliser mon pouvoir ?
+                </button>
+              )}
               {mine.info && <p>{mine.info}</p>}
               {powers.includes(mine.role) && !mine.used && (
                 <>
@@ -728,7 +731,14 @@ function App() {
                     "Médium",
                     "Messager",
                   ].includes(mine.role) && (
-                    <select value={a1} onChange={(e) => first(e.target.value)}>
+                    <select
+                      aria-label="Choisir une cible"
+                      value={a1}
+                      onChange={(e) => {
+                        first(e.target.value);
+                        if (e.target.value === a2) second("");
+                      }}
+                    >
                       <option value="">Choisir une cible</option>
                       {s.order
                         .filter((i) => i !== id)
@@ -740,13 +750,19 @@ function App() {
                     </select>
                   )}
                   {mine.role === "Détective" && (
-                    <select value={a2} onChange={(e) => second(e.target.value)}>
+                    <select
+                      aria-label="Autre joueur"
+                      value={a2}
+                      onChange={(e) => second(e.target.value)}
+                    >
                       <option value="">Autre joueur</option>
-                      {s.order.map((i) => (
-                        <option key={i} value={i}>
-                          {name(i)}
-                        </option>
-                      ))}
+                      {s.order
+                        .filter((i) => i !== a1)
+                        .map((i) => (
+                          <option key={i} value={i}>
+                            {name(i)}
+                          </option>
+                        ))}
                     </select>
                   )}
                   {mine.role === "Messager" ? (
@@ -757,9 +773,23 @@ function App() {
                     />
                   ) : (
                     <button
+                      disabled={
+                        !["indice", "débat", "vote"].includes(phase) ||
+                        (mine.role === "Juge" && phase !== "vote") ||
+                        ([
+                          "Détective",
+                          "Gardien",
+                          "Caméléon",
+                          "Médium",
+                        ].includes(mine.role) &&
+                          !a1) ||
+                        (mine.role === "Détective" && (!a2 || a1 === a2))
+                      }
                       onClick={() => send("power", { target: a1, other: a2 })}
                     >
-                      Utiliser mon pouvoir
+                      {mine.role === "Juge" && phase !== "vote"
+                        ? "Disponible pendant le vote"
+                        : "Utiliser mon pouvoir"}
                     </button>
                   )}
                 </>
@@ -1182,6 +1212,13 @@ function App() {
           user={p}
           key={id}
           first={firstVisit}
+          startPage={
+            modal === "rules-mode" ? 2 : modal.startsWith("rules-") ? 1 : 0
+          }
+          currentRole={game && mine?.role !== "?" ? mine?.role : undefined}
+          currentLink={game ? mine?.mark : undefined}
+          currentMode={game && phase !== "roulette" ? s.mode : undefined}
+          initialLink={modal === "rules-link"}
           finish={finishGuide}
           live={!!game}
           chime={chime}
